@@ -28,7 +28,7 @@ h2{font-size:clamp(1.7rem,4.5vw,2.5rem)}
 .barra{position:sticky;top:0;z-index:20;background:rgba(10,26,79,.92);backdrop-filter:blur(8px)}
 .barra .envoltura{display:flex;align-items:center;justify-content:space-between;height:58px;gap:12px}
 .marca{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-family:Fredoka;font-weight:600;font-size:1.1rem}
-.marca img{width:36px;height:36px;border-radius:50%;background:#fff;object-fit:contain}
+.marca img{width:34px;height:40px;object-fit:contain}
 .barra nav{display:flex;gap:18px}
 .barra nav a{color:#c9d6ff;text-decoration:none;font-weight:700;font-size:.92rem}
 .barra nav a:hover{color:#fff}
@@ -84,6 +84,19 @@ h2{font-size:clamp(1.7rem,4.5vw,2.5rem)}
 .cita{color:var(--gris);font-size:.92rem}
 @media(max-width:760px){.reel{grid-template-columns:1fr}.reel iframe{height:560px}}
 @media(max-width:600px){.hito{grid-template-columns:1fr;gap:10px}.hito:before{display:none}.anio{width:100px;height:46px;font-size:1.2rem}}
+
+
+/* equipo */
+.equipo{background:linear-gradient(180deg,#fff,var(--fondo))}
+.equipo .envoltura{text-align:center}
+.equipo .lead{margin:0 auto}
+.logo-grande{width:150px;margin:0 auto 18px}
+.personas{display:grid;grid-template-columns:repeat(2,minmax(0,280px));gap:22px;justify-content:center;margin-top:30px}
+@media(max-width:600px){.personas{grid-template-columns:1fr}}
+.persona{background:#fff;border:1px solid var(--borde);border-radius:22px;padding:22px 18px;box-shadow:0 10px 30px rgba(10,26,79,.08)}
+.persona .foto-p{width:132px;height:132px;border-radius:50%;margin:0 auto 14px;object-fit:cover;background:linear-gradient(135deg,var(--azul),var(--rosa));color:#fff;display:flex;align-items:center;justify-content:center;font-family:Fredoka;font-size:2.6rem;border:4px solid var(--oro)}
+.persona h3{font-size:1.2rem;margin:0 0 .2em}
+.persona p{margin:0;color:var(--gris);font-weight:700}
 
 /* galería */
 .galeria{background:#fff}
@@ -157,8 +170,8 @@ footer b{color:#dfe6ff}
 <body>
 
 <header class="barra"><div class="envoltura">
-  <a class="marca" href="#inicio"><img src="img/logo_bc.png" alt="">Brilla &amp; Canta</a>
-  <nav><a href="#historia">Nuestra historia</a><a href="#galeria">Galería</a><a href="#rifa">La rifa</a><a href="#donar">Donar</a></nav>
+  <a class="marca" href="#inicio"><img src="img/logo_bc.webp" alt="">Brilla &amp; Canta</a>
+  <nav><a href="#historia">Nuestra historia</a><a href="#equipo">Quiénes somos</a><a href="#galeria">Galería</a><a href="#rifa">La rifa</a><a href="#donar">Donar</a></nav>
 </div></header>
 
 <section class="portada" id="inicio">
@@ -221,7 +234,7 @@ footer b{color:#dfe6ff}
       <div class="anio">2026</div>
       <div>
         <h3>II Festival de la Canción Brilla &amp; Canta</h3>
-        <p>El segundo festival creció: más participantes, cuatro categorías y un recorrido de varios meses en cuatro etapas, desde las audiciones hasta <b>LA GRAN FINAL</b>, celebrada el 20 de noviembre en el auditorio de ASINORT con el apoyo de la Secretaría de Cultura y Patrimonio de San José de Cúcuta. En cada etapa los talentos fueron evaluados con rigor, y tras un cuidadoso escrutinio se conocieron los ganadores de cada categoría.</p>
+        <p>El segundo festival creció: más participantes, cuatro categorías y un recorrido de varios meses en cuatro etapas, desde las audiciones hasta <b>LA GRAN FINAL</b>, celebrada el 20 de noviembre en el auditorio de ASINORT, con el apoyo de la Gobernación de Norte de Santander y de la Secretaría de Cultura y Patrimonio de San José de Cúcuta. En cada etapa los talentos fueron evaluados con rigor, y tras un cuidadoso escrutinio se conocieron los ganadores de cada categoría.</p>
         <div class="chips"><span class="chip">1 · Audiciones</span><span class="chip">2 · Eliminatorias</span><span class="chip">3 · Semifinales</span><span class="chip">4 · La Gran Final</span></div>
         <div class="chips"><span class="chip">Pre-Infantil</span><span class="chip">Infantil</span><span class="chip">Juvenil</span><span class="chip">Sénior</span></div>
         <div class="reel">
@@ -243,6 +256,17 @@ footer b{color:#dfe6ff}
         <a class="btn btn-azul" href="#rifa">Apoyar con una boleta</a>
       </div>
     </div>
+  </div>
+</div></section>
+
+<section class="equipo" id="equipo"><div class="envoltura">
+  <img class="logo-grande" src="img/logo_grande.webp" alt="Logo de Brilla &amp; Canta">
+  <span class="etiqueta">Quiénes estamos detrás</span>
+  <h2>Un equipo pequeño con un sueño grande</h2>
+  <p class="lead">Somos la Corporación Artística y Cultural Brilla &amp; Canta (NIT 901.978.603-7), de San José de Cúcuta. Cualquier duda sobre la rifa, nos la puedes preguntar directamente.</p>
+  <div class="personas">
+    <div class="persona"><div class="foto-p" data-foto="pedro">PN</div><h3>Pedro Nel Delgado Fuentes</h3><p>Representante legal</p></div>
+    <div class="persona"><div class="foto-p" data-foto="victor">VM</div><h3>Víctor Manuel Patiño Cañas</h3><p>Tesorero y coordinador de logística</p></div>
   </div>
 </div></section>
 
@@ -456,6 +480,9 @@ $('#copiar').addEventListener('click', async (e) => {
   try { await navigator.clipboard.writeText(DATOS.llaveDonaciones); e.target.textContent = '¡Copiada!'; } catch (_) { e.target.textContent = 'Cópiala a mano'; }
   setTimeout(() => (e.target.textContent = 'Copiar'), 2000);
 });
+
+// ---------- fotos del equipo (si existen en datos.js) ----------
+document.querySelectorAll('[data-foto]').forEach((d) => { const f = (DATOS.fotosEquipo || {})[d.dataset.foto]; if (f) d.outerHTML = `<img class="foto-p" src="img/${f}" alt="">`; });
 
 // ---------- redes ----------
 document.querySelectorAll('[data-red]').forEach((a) => { const u = DATOS.redes[a.dataset.red]; if (u) { a.href = u; a.target = '_blank'; a.rel = 'noopener'; } else a.remove(); });
