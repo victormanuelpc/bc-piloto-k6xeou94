@@ -79,10 +79,19 @@ h2{font-size:clamp(1.7rem,4.5vw,2.5rem)}
 .chip{background:#fff;border:1px solid var(--borde);border-radius:999px;padding:5px 12px;font-weight:700;font-size:.85rem}
 .pendiente{border:2px dashed #b9c6ef;border-radius:16px;padding:22px;text-align:center;color:var(--gris);background:#fff;margin-top:12px}
 .reel{display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:24px;align-items:center;margin-top:16px}
-.reel iframe{width:100%;height:600px;border:0;border-radius:16px;background:#fff;box-shadow:0 10px 30px rgba(10,26,79,.15)}
+.reel-portada{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;aspect-ratio:9/14;width:100%;border-radius:18px;padding:22px;text-decoration:none;color:#fff;background:radial-gradient(circle at 50% 30%,#3a2a8f 0%,#0a1a4f 55%,#050c2c 100%);box-shadow:0 14px 36px rgba(10,26,79,.3);overflow:hidden}
+.reel-portada:before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,rgba(255,61,139,.25),rgba(255,200,61,.25),rgba(47,107,255,.25),rgba(255,61,139,.25));animation:girar 14s linear infinite}
+@keyframes girar{to{transform:rotate(360deg)}}
+.reel-portada>*{position:relative}
+.reel-portada img{width:62%;max-width:200px;filter:drop-shadow(0 8px 18px rgba(0,0,0,.5))}
+.reel-portada .play{width:68px;height:68px;border-radius:50%;background:var(--oro);color:var(--noche);display:flex;align-items:center;justify-content:center;font-size:1.7rem;padding-left:5px;box-shadow:0 0 0 10px rgba(255,200,61,.25);transition:transform .2s}
+.reel-portada:hover .play{transform:scale(1.1)}
+.reel-portada b{font-family:Fredoka;font-size:1.35rem}
+.reel-portada small{color:#c9d6ff;font-size:.85rem}
+@media(prefers-reduced-motion:reduce){.reel-portada:before{animation:none}}
 .reel blockquote{margin:0;font-family:Fredoka;font-size:1.6rem;color:var(--azul);line-height:1.2}
 .cita{color:var(--gris);font-size:.92rem}
-@media(max-width:760px){.reel{grid-template-columns:1fr}.reel iframe{height:560px}}
+@media(max-width:760px){.reel{grid-template-columns:1fr}.reel-portada{max-width:340px;margin:0 auto}}
 @media(max-width:600px){.hito{grid-template-columns:1fr;gap:10px}.hito:before{display:none}.anio{width:100px;height:46px;font-size:1.2rem}}
 
 
@@ -239,7 +248,12 @@ footer b{color:#dfe6ff}
         <div class="chips"><span class="chip">📍 Eliminatorias: Ventura Plaza</span><span class="chip">📍 Semifinales: Jardín Plaza</span><span class="chip">📍 Gran Final: ASINORT</span></div>
         <div class="chips"><span class="chip">Pre-Infantil</span><span class="chip">Infantil</span><span class="chip">Juvenil</span><span class="chip">Sénior</span></div>
         <div class="reel">
-          <iframe src="https://www.instagram.com/reel/DgYOF9KhEC6/embed/" title="Reel de la Gran Final del II Festival" loading="lazy" allowfullscreen scrolling="no"></iframe>
+          <a class="reel-portada" href="https://www.instagram.com/reel/DgYOF9KhEC6/" target="_blank" rel="noopener" aria-label="Ver el video de la Gran Final en Instagram">
+            <img src="img/logo_grande.webp" alt="">
+            <span class="play">▶</span>
+            <b>Mira el video de la Gran Final</b>
+            <small>Reel en Instagram · Secretaría de Cultura y Patrimonio de Cúcuta</small>
+          </a>
           <div>
             <blockquote>«¡El talento de nuestra ciudad merece brillar!»</blockquote>
             <p class="cita">Secretaría de Cultura y Patrimonio de San José de Cúcuta, en su publicación sobre la Gran Final.</p>
