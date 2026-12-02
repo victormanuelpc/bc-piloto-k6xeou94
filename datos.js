@@ -6,6 +6,8 @@ window.DATOS = {
   // Llave Bre-B para pagos y donaciones
   llaveDonaciones: '@AMIGO88200067',
   titularLlave: 'Víctor Manuel Patiño Cañas, tesorero de la Corporación Brilla & Canta',
+  // Fotos del equipo (sección «Quiénes estamos detrás»)
+  fotosEquipo: { pedro: 'pedro.jpg', victor: 'victor.jpg' },
   // Enlaces de redes (los vacíos no se muestran)
   redes: { facebook: '', instagram: 'https://www.instagram.com/festivaldelacancionbc/', youtube: '', tiktok: '' },
   galeria: ['f1_4.jpg', 'f1_35.jpg', 'f1_141.jpg', 'f1_193.jpg', 'f1_105.jpg', 'f1_77.jpg', 'f1_215.jpg', 'f1_123.jpg', 'f1_13.jpg',
