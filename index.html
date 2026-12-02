@@ -121,7 +121,7 @@ h2{font-size:clamp(1.7rem,4.5vw,2.5rem)}
 .pasos{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:28px 0}
 @media(max-width:720px){.pasos{grid-template-columns:1fr}}
 .paso{background:#fff;border-radius:18px;padding:18px;border:1px solid var(--borde)}
-.paso b{display:inline-flex;width:34px;height:34px;border-radius:50%;background:var(--azul);color:#fff;align-items:center;justify-content:center;font-family:Fredoka;margin-bottom:8px}
+.paso>b{display:inline-flex;width:34px;height:34px;border-radius:50%;background:var(--azul);color:#fff;align-items:center;justify-content:center;font-family:Fredoka;margin-bottom:8px}
 .buscador{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff;border-radius:18px;padding:16px;border:1px solid var(--borde)}
 .buscador input{flex:1;min-width:160px;font-size:1.2rem;padding:12px 14px;border:2px solid var(--borde);border-radius:12px;font-family:inherit}
 .buscador input:focus{outline:none;border-color:var(--azul)}
@@ -151,7 +151,9 @@ h2{font-size:clamp(1.7rem,4.5vw,2.5rem)}
 .numeros-grandes{font-family:Fredoka;font-size:1.6rem;color:var(--rojo);margin:0}
 .error{color:var(--rojo);font-weight:700;min-height:1.2em;margin:6px 0}
 .mis{background:#fff;border:2px solid var(--azul);border-radius:16px;padding:14px 16px;margin-bottom:16px}
-.mis a{display:inline-block;margin:6px 10px 0 0;font-weight:800}
+.mis .mi{display:inline-flex;align-items:center;gap:2px;margin:6px 12px 0 0}
+.mis a{font-weight:800}
+.mis .quitar{border:0;background:#eef1f8;color:var(--gris);width:24px;height:24px;border-radius:50%;cursor:pointer;font-size:1rem;line-height:1}
 .aviso{font-size:.88rem;color:var(--gris);margin-top:12px}
 
 /* donar */
@@ -300,7 +302,7 @@ footer b{color:#dfe6ff}
   <div class="pasos">
     <div class="paso"><b>1</b><h3>Elige y aparta</h3>Toca un número libre y escribe tu nombre y celular. Queda apartado a tu nombre.</div>
     <div class="paso"><b>2</b><h3>Paga</h3>Transfiere $20.000 por Bre-B y sube la foto del comprobante.</div>
-    <div class="paso"><b>3</b><h3>Descarga tu boleta</h3>Cuando confirmemos el pago, tu boleta digital cambia a <b>PAGÓ</b> y ya juegas.</div>
+    <div class="paso"><b>3</b><h3>Descarga tu boleta</h3>Cuando confirmemos el pago, tu boleta digital cambia a <strong style="color:#149646">PAGÓ</strong> y ya juegas.</div>
   </div>
   <div id="mis-boletas"></div>
 
@@ -402,9 +404,23 @@ document.querySelectorAll('.mosaico img, .fotos-hito img').forEach((i) => i.addE
 // ---------- mis boletas (guardadas en este celular) ----------
 function misBoletas() {
   const lista = local.get('rifaMis', []);
-  $('#mis-boletas').innerHTML = lista.length ? `<div class="mis"><b>Tus boletas en este celular:</b><br>${lista.map((x) => `<a href="boleta.html?n=${p3(x.n)}&k=${x.k}">🎟️ ${p3(x.n)} y ${p3(par(x.n))}</a>`).join('')}</div>` : '';
+  $('#mis-boletas').innerHTML = lista.length ? `<div class="mis"><b>Tus boletas en este celular:</b><br>${lista.map((x) => `<span class="mi"><a href="boleta.html?n=${p3(x.n)}&k=${x.k}">🎟️ ${p3(x.n)} y ${p3(par(x.n))}</a><button class="quitar" data-k="${x.k}" title="Quitar de esta lista" aria-label="Quitar de esta lista">×</button></span>`).join('')}</div>` : '';
 }
-misBoletas();
+$('#mis-boletas').addEventListener('click', (e) => {
+  const b = e.target.closest('.quitar'); if (!b) return;
+  local.set('rifaMis', local.get('rifaMis', []).filter((x) => x.k !== b.dataset.k)); misBoletas();
+});
+// limpia sola las boletas anuladas: si la reserva ya no existe, sale de la lista
+async function depurarMisBoletas() {
+  const lista = local.get('rifaMis', []); if (!lista.length) return;
+  const vivas = [];
+  for (const x of lista) {
+    try { const r = await leer(`rifa/reservas/${p3(x.n)}/${x.k}`); if (r) vivas.push(x); }
+    catch (e) { if (!e.permiso) vivas.push(x); } // sin conexión: no borrar nada
+  }
+  if (vivas.length !== lista.length) { local.set('rifaMis', vivas); misBoletas(); }
+}
+misBoletas(); depurarMisBoletas();
 
 // ---------- tablero en vivo ----------
 let estado = {};

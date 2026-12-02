@@ -54,16 +54,19 @@ const enlace = location.origin + location.pathname + `?n=${id}&k=${k}`;
 const wa = (t) => 'https://wa.me/' + DATOS.whatsapp + '?text=' + encodeURIComponent(t);
 const app = $('#app');
 
+function olvidar() { local.set('rifaMis', local.get('rifaMis', []).filter((x) => x.k !== k)); }
+
 async function cargar() {
   if (!k || n > 499) { app.innerHTML = '<h1>Enlace incompleto</h1><p>Revisa que copiaste el enlace completo de tu boleta.</p>'; return; }
   let r, est;
   try { [r, est] = await Promise.all([conReintentos(() => leer(`rifa/reservas/${id}/${k}`)), conReintentos(() => leer(`rifa/estado/${id}`))]); }
   catch (e) {
+    if (e.permiso) olvidar();
     app.innerHTML = e.permiso ? '<h1>Esta boleta no existe</h1><p>El enlace no es válido o la reserva fue anulada. Si crees que es un error, escríbenos.</p><a class="btn btn-wa" href="' + wa('Hola, mi enlace de boleta no funciona: ' + enlace) + '">Escribir por WhatsApp</a>'
       : '<h1>Sin conexión</h1><p>Revisa tu internet y vuelve a cargar la página.</p>';
     return;
   }
-  if (!r) { app.innerHTML = '<h1>Esta boleta no existe</h1><p>La reserva fue anulada o el enlace no es válido.</p><a class="btn btn-azul" href="index.html#rifa">Elegir otra boleta</a>'; return; }
+  if (!r) { olvidar(); app.innerHTML = '<h1>Esta boleta no existe</h1><p>La reserva fue anulada o el enlace no es válido.</p><a class="btn btn-azul" href="index.html#rifa">Elegir otra boleta</a>'; return; }
   const pagada = est && est.e === 'pago';
   const lista = local.get('rifaMis', []); if (!lista.some((x) => x.n === n && x.k === k)) { lista.push({ n, k }); local.set('rifaMis', lista); }
   pintar(r, pagada);
