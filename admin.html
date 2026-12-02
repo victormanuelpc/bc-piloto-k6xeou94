@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel de la rifa · Brilla & Canta</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+:root{--azul:#1846c8;--noche:#0a1a4f;--rojo:#e11d2a;--verde:#149646;--oro:#ffc83d;--fondo:#f4f7ff;--texto:#14204a;--gris:#5b6488;--borde:#dbe3fb}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--fondo);color:var(--texto);font-size:15px}
+header{background:var(--noche);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header b{font-size:1.05rem}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.tarjeta{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:1.1rem;margin:0 0 10px}
+.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.cifras div{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:12px}
+.cifras b{display:block;font-size:1.6rem}
+.cifras span{color:var(--gris);font-size:.85rem}
+.btn{border:0;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;font:inherit;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.azul{background:var(--azul);color:#fff}.verde{background:var(--verde);color:#fff}.rojo{background:#fde8ea;color:var(--rojo)}.gris{background:#eef1f8;color:var(--texto)}.wa{background:#1fae5b;color:#fff}.oro{background:var(--oro);color:var(--noche)}
+.btn:disabled{opacity:.5;cursor:default}
+input,select{font:inherit;padding:9px 10px;border:1.5px solid var(--borde);border-radius:10px;background:#fff}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.filtros button{border:1.5px solid var(--borde);background:#fff;border-radius:999px;padding:7px 12px;cursor:pointer;font:inherit;font-weight:700}
+.filtros button.activo{background:var(--azul);color:#fff;border-color:var(--azul)}
+table{width:100%;border-collapse:collapse}
+th,td{padding:9px 8px;border-bottom:1px solid var(--borde);text-align:left;vertical-align:top}
+th{font-size:.8rem;color:var(--gris);text-transform:uppercase}
+td .acciones{display:flex;gap:6px;flex-wrap:wrap}
+.num{font-weight:800;color:var(--rojo);white-space:nowrap}
+.chip{display:inline-block;border-radius:999px;padding:3px 10px;font-weight:800;font-size:.8rem}
+.chip.debe{background:#fde8ea;color:var(--rojo)}.chip.pago{background:#dff5e7;color:var(--verde)}.chip.rev{background:#fff1c9;color:#8a6200}
+.peq{color:var(--gris);font-size:.82rem}
+@media(max-width:760px){thead{display:none}tr{display:block;border-bottom:2px solid var(--borde);padding:8px 0}td{display:block;border:0;padding:3px 4px}}
+.modal{position:fixed;inset:0;background:rgba(5,12,40,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal.abierto{display:flex}
+.modal .caja{background:#fff;border-radius:16px;padding:16px;max-width:640px;width:100%;max-height:92vh;overflow:auto}
+.modal img{max-width:100%;border-radius:10px}
+.grid-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
+.grid-form label{display:flex;flex-direction:column;font-size:.85rem;font-weight:700;gap:4px}
+#aviso{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--noche);color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:70}
+.login{max-width:380px;margin:60px auto}
+</style>
+</head>
+<body>
+<header><b>🎟️ Panel de la Gran Rifa</b><span id="quien"></span></header>
+<main id="app"><p>Conectando…</p></main>
+<div class="modal" id="modal"><div class="caja" id="modal-caja"></div></div>
+<div id="aviso"></div>
+
+<script src="datos.js"></script>
+<script src="js/xlsx.full.min.js"></script>
+<script type="module">
+import { CONFIG_FIREBASE } from './js/config.js';
+import * as fb from './js/fb.js';
+import { p3, par, dibujarBoleta, descargarCanvas, codigoDe } from './js/boleta.js';
+
+const app0 = fb.initializeApp(CONFIG_FIREBASE);
+const db = fb.getDatabase(app0), auth = fb.getAuth(app0);
+const r = (p) => fb.ref(db, p);
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const esPermiso = (e) => /PERMISSION_DENIED|permission/i.test(String(e && (e.code || e.message || e)));
+const pesos = (v) => '$' + Number(v).toLocaleString('es-CO');
+const fecha = (t) => (t ? new Date(t).toLocaleString('es-CO', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
+const VALOR = DATOS.valor;
+const BASE = location.origin + location.pathname.replace(/admin\.html$/, '');
+const enlaceDe = (id, k) => `${BASE}boleta.html?n=${id}&k=${k}`;
+const talonarioDe = (n) => ([1, 3, 6, 8].includes(n % 10) ? 'Víctor' : 'Pedro');
+const ORIGEN = { web: 'Página', victor: 'Víctor', pedro: 'Pedro' };
+function aleatorio(n = 24) { const a = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'; const b = new Uint32Array(n); crypto.getRandomValues(b); return Array.from(b, (x) => a[x % a.length]).join(''); }
+function aviso(t) { const a = $('#aviso'); a.textContent = t; a.style.display = 'block'; clearTimeout(aviso.t); aviso.t = setTimeout(() => (a.style.display = 'none'), 3000); }
+const quien = () => { try { return localStorage.getItem('rifaQuien') || ''; } catch (e) { return ''; } };
+const telWa = (cel) => { const d = String(cel || '').replace(/\D/g, ''); return d.length === 10 ? '57' + d : d; };
+
+let U = null, ESTADO = {}, RES = {}, filtro = 'revisar', busca = '';
+
+// ---------- sesión ----------
+function sesion() {
+  return new Promise((ok, mal) => {
+    let hecho = false;
+    fb.onAuthStateChanged(auth, async (u) => {
+      if (hecho) return;
+      if (u) { hecho = true; return ok(u); }
+      try { const c = await fb.signInAnonymously(auth); hecho = true; ok(c.user); } catch (e) { mal(e); }
+    });
+  });
+}
+function login(msg = '') {
+  $('#app').innerHTML = `<div class="tarjeta login"><h2>Entrar al panel</h2>
+    <p class="peq">Usa el mismo código de administración del festival.</p>
+    <label>¿Quién eres?<br><select id="yo"><option>Víctor</option><option>Pedro</option></select></label><br><br>
+    <input id="codigo" type="password" placeholder="Código de administración" style="width:100%"><br><br>
+    <button class="btn azul" id="entrar">Entrar</button><p style="color:var(--rojo)">${esc(msg)}</p></div>`;
+  if (quien()) $('#yo').value = quien();
+  $('#entrar').onclick = async () => {
+    try { localStorage.setItem('rifaQuien', $('#yo').value); } catch (e) {}
+    try { await fb.set(r('admins/' + U.uid), { codigo: $('#codigo').value.trim(), t: fb.serverTimestamp() }); arrancar(); }
+    catch (e) { login(esPermiso(e) ? 'Código incorrecto.' : 'Sin conexión.'); }
+  };
+}
+
+// ---------- panel ----------
+function arrancar() {
+  $('#quien').innerHTML = `${esc(quien() || '¿?')} · <a href="#" id="cambiar" style="color:#c9d6ff">cambiar</a>`;
+  $('#cambiar').onclick = (e) => { e.preventDefault(); const v = prompt('¿Quién eres? (Víctor o Pedro)', quien()); if (v) { try { localStorage.setItem('rifaQuien', v.trim()); } catch (_) {} arrancar(); } };
+  $('#app').innerHTML = `
+    <div class="cifras" id="cifras"></div>
+    <div class="tarjeta">
+      <div class="filtros" id="filtros">
+        <button data-f="revisar">Por revisar</button><button data-f="debe">Deben</button><button data-f="pago">Pagadas</button><button data-f="todas">Todas</button>
+        <input id="buscar" placeholder="Buscar número o nombre" style="flex:1;min-width:160px">
+      </div>
+      <table><thead><tr><th>Boleta</th><th>Comprador</th><th>Origen</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="filas"></tbody></table>
+    </div>
+    <div class="tarjeta"><h2>Registrar una venta (en persona o por WhatsApp)</h2>
+      <div class="grid-form">
+        <label>Número (primer o segundo)<input id="v-num" inputmode="numeric" maxlength="3" placeholder="068"></label>
+        <label>Nombre<input id="v-nombre" maxlength="60"></label>
+        <label>Celular<input id="v-cel" inputmode="tel" maxlength="20"></label>
+        <label>Estado<select id="v-estado"><option value="pago">Pagó</option><option value="debe">Debe</option></select></label>
+        <label>Vendida por<select id="v-vend"><option value="victor">Víctor</option><option value="pedro">Pedro</option></select></label>
+        <button class="btn oro" id="v-guardar">Registrar</button>
+      </div><p class="peq" id="v-info"></p>
+    </div>
+    <div class="tarjeta"><h2>Boletas vendidas por la página que hay que retirar del talonario</h2><div id="retirar" class="peq"></div></div>
+    <div class="tarjeta"><h2>Sorteo</h2>
+      <div class="grid-form"><label>Tres últimas cifras del premio mayor (Lotería de Boyacá)<input id="s-num" inputmode="numeric" maxlength="3"></label><button class="btn azul" id="s-buscar">Buscar ganador</button></div>
+      <div id="s-res" style="margin-top:10px"></div>
+    </div>
+    <div class="tarjeta"><h2>Exportar</h2><button class="btn gris" id="excel">⬇ Descargar Excel de las 500 boletas</button></div>`;
+  $('#v-vend').value = /pedro/i.test(quien()) ? 'pedro' : 'victor';
+  $('#filtros').onclick = (e) => { const b = e.target.closest('button'); if (b) { filtro = b.dataset.f; pintar(); } };
+  $('#buscar').oninput = (e) => { busca = e.target.value.trim().toLowerCase(); pintar(); };
+  $('#v-guardar').onclick = registrarVenta;
+  $('#s-buscar').onclick = sorteo;
+  $('#excel').onclick = excel;
+  fb.onValue(r('rifa/estado'), (s) => { ESTADO = s.val() || {}; pintar(); });
+  fb.onValue(r('rifa/reservas'), (s) => { RES = s.val() || {}; pintar(); }, (e) => login(esPermiso(e) ? 'Tu sesión no tiene permiso. Entra con el código.' : 'Sin conexión.'));
+}
+
+function filasDatos() {
+  const out = [];
+  for (const [id, est] of Object.entries(ESTADO)) {
+    const porK = RES[id] || {}; const k = Object.keys(porK)[0]; const d = k ? porK[k] : {};
+    out.push({ id, n: +id, k, d, est });
+  }
+  return out.sort((a, b) => (b.d.tc || b.d.t || 0) - (a.d.tc || a.d.t || 0));
+}
+function pintar() {
+  if (!$('#filas')) return;
+  const todas = filasDatos();
+  const pagas = todas.filter((x) => x.est.e === 'pago'), deben = todas.filter((x) => x.est.e === 'debe'), revisar = deben.filter((x) => x.d.tc);
+  $('#cifras').innerHTML = [
+    [pagas.length, 'pagadas'], [revisar.length, 'comprobantes por revisar'], [deben.length - revisar.length, 'apartadas sin comprobante'],
+    [500 - todas.length, 'disponibles'], [pesos(pagas.length * VALOR), 'recaudado (confirmado)'],
+  ].map(([v, t]) => `<div><b>${v}</b><span>${t}</span></div>`).join('');
+  document.querySelectorAll('#filtros button').forEach((b) => b.classList.toggle('activo', b.dataset.f === filtro));
+  let lista = filtro === 'revisar' ? revisar : filtro === 'debe' ? deben : filtro === 'pago' ? pagas : todas;
+  if (busca) lista = lista.filter((x) => x.id.includes(busca) || p3(par(x.n)).includes(busca) || String(x.d.nombre || '').toLowerCase().includes(busca));
+  $('#filas').innerHTML = lista.length ? lista.map((x) => {
+    const chip = x.est.e === 'pago' ? `<span class="chip pago">PAGÓ</span><div class="peq">${esc(x.d.pagoPor || '')} ${fecha(x.d.tp)}</div>`
+      : x.d.tc ? `<span class="chip rev">Comprobante ${fecha(x.d.tc)}</span>` : `<span class="chip debe">DEBE</span>`;
+    return `<tr data-id="${x.id}">
+      <td><span class="num">${x.id} · ${p3(par(x.n))}</span><div class="peq">Talonario: ${talonarioDe(x.n)}</div></td>
+      <td><b>${esc(x.d.nombre || '¿?')}</b><div class="peq">${esc(x.d.celular || '')}${x.d.direccion ? ' · ' + esc(x.d.direccion) : ''}</div></td>
+      <td>${ORIGEN[x.est.v] || esc(x.est.v || '')}<div class="peq">${fecha(x.d.t)}</div></td>
+      <td>${chip}</td>
+      <td><div class="acciones">
+        ${x.d.tc ? '<button class="btn gris" data-a="ver">Ver comprobante</button>' : ''}
+        ${x.est.e === 'debe' ? '<button class="btn verde" data-a="confirmar">✔ Confirmar pago</button>' : '<button class="btn gris" data-a="adebe">Volver a DEBE</button>'}
+        <button class="btn wa" data-a="wa">WhatsApp</button>
+        <button class="btn gris" data-a="boleta">Boleta</button>
+        <button class="btn rojo" data-a="anular">Anular</button>
+      </div></td></tr>`;
+  }).join('') : `<tr><td colspan="5" class="peq">No hay boletas en esta lista.</td></tr>`;
+  $('#filas').onclick = accion;
+  const web = todas.filter((x) => !x.d.fisica);
+  const por = (q) => web.filter((x) => talonarioDe(x.n) === q).map((x) => x.id).join(', ') || 'ninguna';
+  $('#retirar').innerHTML = `Si alguien aparta por la página (o por el enlace de un vendedor), esa boleta física ya no se puede vender: sáquela del talonario y guárdela.<br><b>Talonario de Víctor:</b> ${por('Víctor')}<br><b>Talonario de Pedro:</b> ${por('Pedro')}`;
+}
+
+async function accion(e) {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const id = b.closest('tr').dataset.id, n = +id;
+  const porK = RES[id] || {}, k = Object.keys(porK)[0], d = k ? porK[k] : {};
+  const a = b.dataset.a;
+  try {
+    if (a === 'ver') {
+      const s = await fb.get(r(`rifa/comprobantes/${id}/${k}`)); const c = s.val();
+      if (!c) return aviso('No se encontró el comprobante.');
+      const src = `data:${c.mime};base64,${c.b64}`;
+      abrirModal(`<h2>Comprobante · boleta ${id}</h2><p><b>${esc(d.nombre)}</b> · ${esc(d.celular)}</p>
+        <p class="peq">⚠️ La foto no basta: revisa en la app del banco que llegaron ${pesos(VALOR)}.</p>
+        ${c.mime.startsWith('image') ? `<img src="${src}">` : `<a class="btn azul" download="comprobante_${id}.pdf" href="${src}">Abrir PDF</a>`}
+        <p><button class="btn verde" id="m-conf">✔ Sí llegó: confirmar pago</button> <button class="btn gris" id="m-cerrar">Cerrar</button></p>`);
+      $('#m-cerrar').onclick = cerrarModal;
+      $('#m-conf').onclick = async () => { await confirmar(id, k); cerrarModal(); };
+    } else if (a === 'confirmar') {
+      if (!confirm(`¿Confirmas que llegaron ${pesos(VALOR)} por la boleta ${id} (${d.nombre})? Revísalo en la app del banco.`)) return;
+      await confirmar(id, k);
+    } else if (a === 'adebe') {
+      if (!confirm(`¿Devolver la boleta ${id} a DEBE?`)) return;
+      await fb.update(r('rifa'), { [`estado/${id}/e`]: 'debe', [`reservas/${id}/${k}/tp`]: null, [`reservas/${id}/${k}/pagoPor`]: null });
+      aviso('Boleta ' + id + ' volvió a DEBE.');
+    } else if (a === 'anular') {
+      if (!confirm(`¿Anular la boleta ${id} de ${d.nombre}? Queda libre otra vez y su enlace deja de funcionar.`)) return;
+      await fb.update(r('rifa'), { [`estado/${id}`]: null, [`claves/${id}`]: null, [`reservas/${id}`]: null, [`comprobantes/${id}`]: null });
+      aviso('Boleta ' + id + ' anulada y libre.');
+    } else if (a === 'wa') {
+      const pagada = ESTADO[id] && ESTADO[id].e === 'pago';
+      const txt = pagada
+        ? `¡Hola ${d.nombre}! 🎉 Confirmamos tu pago de la boleta ${id} y ${p3(par(n))} de la Gran Rifa Brilla & Canta. Ya participas el 19 de diciembre con la Lotería de Boyacá. Descarga tu boleta aquí: ${enlaceDe(id, k)}  ¡Gracias por apoyar a nuestros niños y jóvenes!`
+        : `Hola ${d.nombre}, te escribimos de Brilla & Canta. Tienes apartada la boleta ${id} y ${p3(par(n))} (valor ${pesos(VALOR)}). Puedes pagar con la llave Bre-B ${DATOS.llaveDonaciones} y subir el comprobante aquí: ${enlaceDe(id, k)}`;
+      window.open('https://wa.me/' + telWa(d.celular) + '?text=' + encodeURIComponent(txt), '_blank');
+    } else if (a === 'boleta') {
+      const cv = document.createElement('canvas');
+      await dibujarBoleta(cv, { n, nombre: d.nombre, celular: d.celular, k, pagada: ESTADO[id] && ESTADO[id].e === 'pago' });
+      descargarCanvas(cv, `Boleta_${id}-${p3(par(n))}_${(d.nombre || '').replace(/\s+/g, '_')}.png`);
+    }
+  } catch (err) { aviso(esPermiso(err) ? 'Sin permiso.' : 'No se pudo: sin conexión.'); }
+}
+async function confirmar(id, k) {
+  await fb.update(r('rifa'), { [`estado/${id}/e`]: 'pago', [`reservas/${id}/${k}/tp`]: fb.serverTimestamp(), [`reservas/${id}/${k}/pagoPor`]: quien() || 'admin' });
+  aviso('✔ Boleta ' + id + ' confirmada. Envíale la boleta por WhatsApp.');
+}
+function abrirModal(html) { $('#modal-caja').innerHTML = html; $('#modal').classList.add('abierto'); }
+function cerrarModal() { $('#modal').classList.remove('abierto'); }
+$('#modal').onclick = (e) => { if (e.target.id === 'modal') cerrarModal(); };
+
+function numeroDe(txt) {
+  const t = String(txt).replace(/\D/g, ''); if (t.length !== 3) return null;
+  const k = +t; if (k < 500) return k;
+  for (let n = 0; n < 500; n++) if (par(n) === k) return n;
+  return null;
+}
+async function registrarVenta() {
+  const n = numeroDe($('#v-num').value), nombre = $('#v-nombre').value.trim().replace(/\s+/g, ' '), cel = $('#v-cel').value.replace(/[^\d+]/g, '');
+  const info = $('#v-info');
+  if (n === null) return (info.textContent = 'Número inválido (tres cifras).');
+  if (nombre.length < 3) return (info.textContent = 'Escribe el nombre.');
+  if (cel.replace(/\D/g, '').length < 7) return (info.textContent = 'Escribe el celular (si no lo tienes, pon 0000000).');
+  const id = p3(n);
+  if (ESTADO[id]) return (info.textContent = `La boleta ${id} ya está registrada a nombre de otra persona.`);
+  const k = aleatorio(24), e = $('#v-estado').value, v = $('#v-vend').value;
+  const datos = { nombre, celular: cel, t: fb.serverTimestamp(), v, fisica: true, autoriza: true };
+  if (e === 'pago') { datos.tp = fb.serverTimestamp(); datos.pagoPor = quien() || 'admin'; }
+  try {
+    await fb.update(r('rifa'), { [`estado/${id}`]: { e, t: fb.serverTimestamp(), v }, [`claves/${id}`]: k, [`reservas/${id}/${k}`]: datos });
+    const txt = `¡Hola ${nombre}! Gracias por comprar la boleta ${id} y ${p3(par(n))} de la Gran Rifa Brilla & Canta. Aquí está tu boleta digital: ${enlaceDe(id, k)}`;
+    info.innerHTML = `✔ Boleta ${id} registrada (${e === 'pago' ? 'PAGÓ' : 'DEBE'}). <a class="btn wa" target="_blank" href="https://wa.me/${telWa(cel)}?text=${encodeURIComponent(txt)}">Enviarle su boleta digital</a>`;
+    ['#v-num', '#v-nombre', '#v-cel'].forEach((s) => ($(s).value = ''));
+  } catch (err) { info.textContent = esPermiso(err) ? 'No se pudo: esa boleta ya existe o no tienes permiso.' : 'Sin conexión.'; }
+}
+function sorteo() {
+  const t = $('#s-num').value.replace(/\D/g, ''); const out = $('#s-res');
+  if (t.length !== 3) return (out.textContent = 'Escribe las tres cifras.');
+  const n = numeroDe(t); const id = p3(n); const est = ESTADO[id]; const porK = RES[id] || {}; const d = porK[Object.keys(porK)[0]] || {};
+  out.innerHTML = `El ${t} está en la boleta <b class="num">${id} · ${p3(par(n))}</b> (talonario de ${talonarioDe(n)}).<br>` +
+    (!est ? '⚠️ Esa boleta no se vendió.' : est.e === 'pago' ? `🏆 <b>Ganador: ${esc(d.nombre)}</b> · ${esc(d.celular)} · PAGÓ` : `⚠️ La boleta está a nombre de ${esc(d.nombre)} pero figura como DEBE (sin pagar): según la boleta, no entra en sorteo.`);
+}
+function excel() {
+  const filas = [];
+  for (let n = 0; n < 500; n++) {
+    const id = p3(n), est = ESTADO[id], porK = RES[id] || {}, d = porK[Object.keys(porK)[0]] || {};
+    filas.push({ 'Número 1': id, 'Número 2': p3(par(n)), 'Talonario de': talonarioDe(n), Estado: !est ? 'Disponible' : est.e === 'pago' ? 'Pagada' : d.tc ? 'Apartada (con comprobante)' : 'Apartada (debe)',
+      Origen: est ? (ORIGEN[est.v] || est.v || '') : '', Comprador: d.nombre || '', Celular: d.celular || '', Dirección: d.direccion || '',
+      'Valor pagado': est && est.e === 'pago' ? VALOR : '', 'Confirmó': d.pagoPor || '', 'Fecha apartada': d.t ? new Date(d.t).toLocaleString('es-CO') : '', 'Fecha pago': d.tp ? new Date(d.tp).toLocaleString('es-CO') : '' });
+  }
+  const ws = XLSX.utils.json_to_sheet(filas); ws['!cols'] = [8, 8, 12, 24, 10, 28, 14, 22, 12, 10, 18, 18].map((w) => ({ wch: w }));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Boletas');
+  XLSX.writeFile(wb, `Rifa_Brilla_y_Canta_${new Date().toISOString().slice(0, 10)}.xlsx`);
+}
+
+// ---------- inicio ----------
+try {
+  U = await sesion();
+  const s = await fb.get(r('admins/' + U.uid));
+  if (s.exists() && quien()) arrancar(); else login();
+} catch (e) { login(); }
+</script>
+</body>
+</html>

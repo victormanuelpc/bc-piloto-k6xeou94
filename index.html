@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brilla & Canta · Gran Rifa $3.000.000</title>
+<meta name="description" content="La historia del Festival de la Canción Brilla & Canta. Apoya a los niños y jóvenes que cantan en Norte de Santander: compra tu boleta o dona.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="Brilla & Canta · Gran Rifa $3.000.000 en efectivo">
+<meta property="og:description" content="Ayúdanos a que más niños y jóvenes tengan un escenario. Boleta $20.000 · Juega el 19 de diciembre con la Lotería de Boyacá.">
+<meta property="og:image" content="img/boleta.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--azul:#1846c8;--azul2:#2f6bff;--noche:#0a1a4f;--rojo:#e11d2a;--oro:#ffc83d;--rosa:#ff3d8b;--fondo:#f4f7ff;--texto:#14204a;--gris:#5b6488;--borde:#dbe3fb;--blanco:#fff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;color:var(--texto);background:var(--fondo);line-height:1.55}
+img{max-width:100%;display:block}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.15;margin:0 0 .5em}
+a{color:var(--azul)}
+.envoltura{max-width:1080px;margin:0 auto;padding:0 16px}
+section{padding:64px 0}
+.etiqueta{display:inline-block;font-weight:800;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--rosa);margin-bottom:.6em}
+h2{font-size:clamp(1.7rem,4.5vw,2.5rem)}
+.lead{font-size:1.12rem;color:var(--gris);max-width:680px}
+
+/* barra */
+.barra{position:sticky;top:0;z-index:20;background:rgba(10,26,79,.92);backdrop-filter:blur(8px)}
+.barra .envoltura{display:flex;align-items:center;justify-content:space-between;height:58px;gap:12px}
+.marca{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-family:Fredoka;font-weight:600;font-size:1.1rem}
+.marca img{width:36px;height:36px;border-radius:50%;background:#fff;object-fit:contain}
+.barra nav{display:flex;gap:18px}
+.barra nav a{color:#c9d6ff;text-decoration:none;font-weight:700;font-size:.92rem}
+.barra nav a:hover{color:#fff}
+@media(max-width:720px){.barra nav{display:none}}
+
+/* botones */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 26px;border-radius:999px;font-weight:800;font-size:1rem;text-decoration:none;border:0;cursor:pointer;font-family:inherit;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn-oro{background:var(--oro);color:var(--noche);box-shadow:0 8px 24px rgba(255,200,61,.35)}
+.btn-borde{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.7)}
+.btn-azul{background:var(--azul);color:#fff}
+.btn-wa{background:#1fae5b;color:#fff}
+
+/* portada */
+.portada{position:relative;color:#fff;padding:0;overflow:hidden;background:var(--noche)}
+.portada .foto{position:absolute;inset:0;background:url(img/f1_141.jpg) center/cover;opacity:.32}
+.portada .velo{position:absolute;inset:0;background:radial-gradient(ellipse at 20% 0%,rgba(47,107,255,.55),transparent 60%),linear-gradient(180deg,rgba(10,26,79,.2),var(--noche) 92%)}
+.portada .envoltura{position:relative;padding-top:72px;padding-bottom:72px;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+@media(max-width:860px){.portada .envoltura{grid-template-columns:1fr;padding-top:44px}}
+.portada h1{font-size:clamp(2.1rem,6vw,3.6rem)}
+.portada h1 em{font-style:normal;color:var(--oro)}
+.portada p{font-size:1.15rem;color:#d7e1ff;max-width:560px}
+.acciones{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.tarjeta-rifa{background:#fff;color:var(--texto);border-radius:22px;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.35);transform:rotate(-2deg)}
+.tarjeta-rifa img{border-radius:12px}
+.cuenta{display:flex;gap:10px;justify-content:center;margin-top:14px}
+.cuenta div{background:var(--fondo);border-radius:12px;padding:8px 10px;min-width:62px;text-align:center}
+.cuenta b{display:block;font-family:Fredoka;font-size:1.5rem;color:var(--azul)}
+.cuenta span{font-size:.72rem;color:var(--gris);font-weight:700;text-transform:uppercase}
+.cifras{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:40px}
+@media(max-width:720px){.cifras{grid-template-columns:repeat(2,1fr)}}
+.cifras div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:14px}
+.cifras b{display:block;font-family:Fredoka;font-size:1.8rem;color:var(--oro)}
+.cifras span{font-size:.9rem;color:#c9d6ff}
+
+/* historia */
+.linea{position:relative;margin-top:36px}
+.hito{display:grid;grid-template-columns:120px 1fr;gap:24px;padding-bottom:44px;position:relative}
+.hito:before{content:"";position:absolute;left:59px;top:56px;bottom:0;width:3px;background:var(--borde)}
+.hito:last-child:before{display:none}
+.anio{width:120px;height:56px;border-radius:999px;background:var(--azul);color:#fff;font-family:Fredoka;font-size:1.4rem;display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
+.hito.futuro .anio{background:var(--rosa)}
+.hito h3{font-size:1.45rem;margin-top:10px}
+.hito p{margin:.3em 0 1em}
+.fotos-hito{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.fotos-hito img{aspect-ratio:1;object-fit:cover;border-radius:12px;cursor:zoom-in}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:.6em 0}
+.chip{background:#fff;border:1px solid var(--borde);border-radius:999px;padding:5px 12px;font-weight:700;font-size:.85rem}
+.pendiente{border:2px dashed #b9c6ef;border-radius:16px;padding:22px;text-align:center;color:var(--gris);background:#fff;margin-top:12px}
+.reel{display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:24px;align-items:center;margin-top:16px}
+.reel iframe{width:100%;height:600px;border:0;border-radius:16px;background:#fff;box-shadow:0 10px 30px rgba(10,26,79,.15)}
+.reel blockquote{margin:0;font-family:Fredoka;font-size:1.6rem;color:var(--azul);line-height:1.2}
+.cita{color:var(--gris);font-size:.92rem}
+@media(max-width:760px){.reel{grid-template-columns:1fr}.reel iframe{height:560px}}
+@media(max-width:600px){.hito{grid-template-columns:1fr;gap:10px}.hito:before{display:none}.anio{width:100px;height:46px;font-size:1.2rem}}
+
+/* galería */
+.galeria{background:#fff}
+.mosaico{columns:4 200px;column-gap:10px;margin-top:28px}
+.mosaico img{width:100%;margin-bottom:10px;border-radius:14px;cursor:zoom-in;break-inside:avoid}
+.visor{position:fixed;inset:0;background:rgba(5,12,40,.92);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.visor.abierto{display:flex}
+.visor img{max-height:90vh;max-width:100%;border-radius:10px}
+.visor button{position:absolute;top:14px;right:16px;background:#fff;border:0;border-radius:50%;width:42px;height:42px;font-size:1.4rem;cursor:pointer}
+
+/* rifa */
+.rifa{background:linear-gradient(180deg,var(--fondo),#e6edff)}
+.pasos{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:28px 0}
+@media(max-width:720px){.pasos{grid-template-columns:1fr}}
+.paso{background:#fff;border-radius:18px;padding:18px;border:1px solid var(--borde)}
+.paso b{display:inline-flex;width:34px;height:34px;border-radius:50%;background:var(--azul);color:#fff;align-items:center;justify-content:center;font-family:Fredoka;margin-bottom:8px}
+.buscador{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff;border-radius:18px;padding:16px;border:1px solid var(--borde)}
+.buscador input{flex:1;min-width:160px;font-size:1.2rem;padding:12px 14px;border:2px solid var(--borde);border-radius:12px;font-family:inherit}
+.buscador input:focus{outline:none;border-color:var(--azul)}
+.resultado{width:100%;font-weight:700}
+.leyenda{display:flex;gap:16px;flex-wrap:wrap;margin:18px 0 10px;font-size:.9rem;color:var(--gris)}
+.leyenda i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.tablero{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;max-height:520px;overflow:auto;padding:4px;border-radius:14px}
+.num{background:#fff;border:1.5px solid var(--borde);border-radius:10px;padding:8px 4px;text-align:center;cursor:pointer;font-family:Fredoka;font-weight:600;color:var(--rojo);font-size:1rem;line-height:1.2}
+.num small{display:block;color:var(--gris);font-family:Nunito;font-weight:700;font-size:.72rem}
+.num:hover{border-color:var(--azul);background:#eef3ff}
+.num.vendida{background:#e9ecf5;color:#9aa3c0;cursor:not-allowed;text-decoration:line-through}
+.num.sel{background:var(--azul);color:#fff;border-color:var(--azul)}
+.num.sel small{color:#dfe7ff}
+.panel-compra{position:sticky;bottom:12px;margin-top:16px;background:var(--noche);color:#fff;border-radius:18px;padding:14px 16px;display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 14px 40px rgba(10,26,79,.4)}
+.panel-compra.visible{display:flex}
+.num.apartada{background:#fde8ea;color:#c98a90;cursor:not-allowed}
+.modal{position:fixed;inset:0;background:rgba(5,12,40,.6);display:none;align-items:flex-end;justify-content:center;z-index:60;padding:16px}
+.modal.abierto{display:flex}
+@media(min-width:600px){.modal{align-items:center}}
+.caja{background:#fff;border-radius:22px;padding:22px;max-width:440px;width:100%;position:relative;max-height:92vh;overflow:auto}
+.caja .cerrar{position:absolute;top:10px;right:12px;border:0;background:var(--fondo);width:36px;height:36px;border-radius:50%;font-size:1.3rem;cursor:pointer}
+.caja label{display:block;font-weight:700;font-size:.92rem;margin:12px 0 0}
+.caja input:not([type=checkbox]){display:block;width:100%;margin-top:4px;font:inherit;font-size:1.05rem;padding:11px 12px;border:2px solid var(--borde);border-radius:12px}
+.caja input:focus{outline:none;border-color:var(--azul)}
+.caja .check{display:flex;gap:10px;align-items:flex-start;font-weight:600;font-size:.82rem;color:var(--gris);margin:16px 0 8px}
+.caja .check input{margin-top:3px;width:20px;height:20px;flex:none}
+.numeros-grandes{font-family:Fredoka;font-size:1.6rem;color:var(--rojo);margin:0}
+.error{color:var(--rojo);font-weight:700;min-height:1.2em;margin:6px 0}
+.mis{background:#fff;border:2px solid var(--azul);border-radius:16px;padding:14px 16px;margin-bottom:16px}
+.mis a{display:inline-block;margin:6px 10px 0 0;font-weight:800}
+.aviso{font-size:.88rem;color:var(--gris);margin-top:12px}
+
+/* donar */
+.donar .envoltura{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center}
+@media(max-width:860px){.donar .envoltura{grid-template-columns:1fr}}
+.donar img{border-radius:22px;aspect-ratio:4/3;object-fit:cover}
+.montos{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.montos button{background:#fff;border:2px solid var(--borde);border-radius:999px;padding:10px 16px;font-weight:800;font-family:inherit;cursor:pointer;color:var(--texto)}
+.montos button.activo{border-color:var(--azul);background:#eef3ff;color:var(--azul)}
+.llave{background:#fff;border:1px solid var(--borde);border-radius:16px;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.llave code{font-size:1.15rem;font-weight:800;color:var(--azul);font-family:inherit}
+
+/* redes y pie */
+.redes{background:var(--noche);color:#fff;text-align:center}
+.redes .lead{color:#c9d6ff;margin:0 auto}
+.iconos{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:24px}
+.iconos a{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);color:#fff;text-decoration:none;padding:12px 18px;border-radius:999px;font-weight:700}
+.iconos a:hover{background:rgba(255,255,255,.2)}
+footer{background:#060f33;color:#8f9bc6;font-size:.86rem;padding:28px 0;text-align:center}
+footer b{color:#dfe6ff}
+.flotante{position:fixed;right:16px;bottom:16px;z-index:30;display:none}
+@media(max-width:720px){.flotante{display:block}}
+</style>
+</head>
+<body>
+
+<header class="barra"><div class="envoltura">
+  <a class="marca" href="#inicio"><img src="img/logo_bc.png" alt="">Brilla &amp; Canta</a>
+  <nav><a href="#historia">Nuestra historia</a><a href="#galeria">Galería</a><a href="#rifa">La rifa</a><a href="#donar">Donar</a></nav>
+</div></header>
+
+<section class="portada" id="inicio">
+  <div class="foto"></div><div class="velo"></div>
+  <div class="envoltura">
+    <div>
+      <span class="etiqueta" style="color:var(--oro)">Corporación Artística y Cultural Brilla &amp; Canta</span>
+      <h1>Cada niño que canta merece <em>un escenario</em>.</h1>
+      <p>Desde 2024 abrimos escenarios para que niños y jóvenes de Norte de Santander muestren su talento. Para seguir haciéndolo necesitamos tu apoyo, y de paso puedes ganarte <b>$3.000.000 en efectivo</b>.</p>
+      <div class="acciones">
+        <a class="btn btn-oro" href="#rifa">🎟️ Quiero mi boleta</a>
+        <a class="btn btn-borde" href="#historia">Conocer la historia</a>
+      </div>
+    </div>
+    <div class="tarjeta-rifa">
+      <img src="img/boleta.jpg" alt="Boleta de la Gran Rifa de $3.000.000 en efectivo, valor $20.000">
+      <div class="cuenta" id="cuenta" aria-label="Tiempo para el sorteo"></div>
+      <p style="text-align:center;margin:.6em 0 0;font-size:.9rem;color:var(--gris)">Juega el <b>19 de diciembre de 2026</b> con la Lotería de Boyacá</p>
+    </div>
+  </div>
+  <div class="envoltura" style="padding-top:0;padding-bottom:56px;display:block">
+    <div class="cifras">
+      <div><b>2</b><span>festivales realizados</span></div>
+      <div><b>4</b><span>categorías, de Pre-Infantil a Sénior</span></div>
+      <div><b>53</b><span>finalistas en la Gran Final 2026</span></div>
+      <div><b>$6,6 M</b><span>en premios del II Festival</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="historia"><div class="envoltura">
+  <span class="etiqueta">Nuestra historia</span>
+  <h2>Así empezó todo</h2>
+  <p class="lead">Brilla &amp; Canta nació de una idea sencilla: que los niños y jóvenes de nuestra región tengan dónde cantar, ser escuchados y creer en su talento.</p>
+
+  <div class="linea">
+    <div class="hito">
+      <div class="anio">2024</div>
+      <div>
+        <h3>I Festival Departamental de la Canción «Mi Norte Brilla &amp; Canta»</h3>
+        <p>En octubre de 2024 el Centro Comercial Unicentro de Cúcuta se llenó de voces. Niños y jóvenes de las categorías Infantil y Juvenil cantaron en semifinales y finales, con el apoyo de la Gobernación de Norte de Santander. Hubo diplomas para todos, premios en efectivo para los mejores y un público que llenó la plazoleta.</p>
+        <div class="chips"><span class="chip">📍 Unicentro Cúcuta</span><span class="chip">🎤 Infantil y Juvenil</span><span class="chip">🗓️ 17 y 18 de octubre</span></div>
+        <div class="fotos-hito">
+          <img src="img/f1_8.jpg" alt="Afiche del Primer Festival" loading="lazy">
+          <img src="img/f1_165.jpg" alt="Participante cantando en el escenario" loading="lazy">
+          <img src="img/f1_143.jpg" alt="Público asistente al festival" loading="lazy">
+        </div>
+      </div>
+    </div>
+
+    <div class="hito">
+      <div class="anio">2025</div>
+      <div>
+        <h3>Nace la Corporación Brilla &amp; Canta</h3>
+        <p>En agosto de 2025 nos constituimos como la Corporación Artística y Cultural Brilla &amp; Canta, para darle al festival una casa propia y proyectarlo año tras año.</p>
+      </div>
+    </div>
+
+    <div class="hito">
+      <div class="anio">2026</div>
+      <div>
+        <h3>II Festival de la Canción Brilla &amp; Canta</h3>
+        <p>El segundo festival creció: más participantes, cuatro categorías y un recorrido de varios meses en cuatro etapas, desde las audiciones hasta <b>LA GRAN FINAL</b>, celebrada el 20 de noviembre en el auditorio de ASINORT con el apoyo de la Secretaría de Cultura y Patrimonio de San José de Cúcuta. En cada etapa los talentos fueron evaluados con rigor, y tras un cuidadoso escrutinio se conocieron los ganadores de cada categoría.</p>
+        <div class="chips"><span class="chip">1 · Audiciones</span><span class="chip">2 · Eliminatorias</span><span class="chip">3 · Semifinales</span><span class="chip">4 · La Gran Final</span></div>
+        <div class="chips"><span class="chip">Pre-Infantil</span><span class="chip">Infantil</span><span class="chip">Juvenil</span><span class="chip">Sénior</span></div>
+        <div class="reel">
+          <iframe src="https://www.instagram.com/reel/DgYOF9KhEC6/embed/" title="Reel de la Gran Final del II Festival" loading="lazy" allowfullscreen scrolling="no"></iframe>
+          <div>
+            <blockquote>«¡El talento de nuestra ciudad merece brillar!»</blockquote>
+            <p class="cita">Secretaría de Cultura y Patrimonio de San José de Cúcuta, en su publicación sobre la Gran Final.</p>
+            <a class="btn btn-azul" href="https://www.instagram.com/reel/DgYOF9KhEC6/" target="_blank" rel="noopener">Ver el video en Instagram</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hito futuro">
+      <div class="anio">2027</div>
+      <div>
+        <h3>Lo que viene, contigo</h3>
+        <p>Queremos que el próximo festival llegue a más municipios y a más niños. Lo que recojamos con esta rifa y con las donaciones nos ayuda a sostener premios, sonido, pantalla y todo lo que hace posible el escenario.</p>
+        <a class="btn btn-azul" href="#rifa">Apoyar con una boleta</a>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="galeria" id="galeria"><div class="envoltura">
+  <span class="etiqueta">Galería</span>
+  <h2>Momentos del I Festival</h2>
+  <p class="lead">Toca cualquier foto para verla en grande.</p>
+  <div class="mosaico" id="mosaico"></div>
+</div></section>
+
+<section class="rifa" id="rifa"><div class="envoltura">
+  <span class="etiqueta">Gran Rifa</span>
+  <h2>$3.000.000 en efectivo con una boleta de $20.000</h2>
+  <p class="lead">Cada boleta trae <b>dos números</b> de tres cifras. Si cualquiera de los dos coincide con las tres últimas cifras del premio mayor de la <b>Lotería de Boyacá del 19 de diciembre de 2026</b>, ganas.</p>
+
+  <div class="pasos">
+    <div class="paso"><b>1</b><h3>Elige y aparta</h3>Toca un número libre y escribe tu nombre y celular. Queda apartado a tu nombre.</div>
+    <div class="paso"><b>2</b><h3>Paga</h3>Transfiere $20.000 por Bre-B y sube la foto del comprobante.</div>
+    <div class="paso"><b>3</b><h3>Descarga tu boleta</h3>Cuando confirmemos el pago, tu boleta digital cambia a <b>PAGÓ</b> y ya juegas.</div>
+  </div>
+  <div id="mis-boletas"></div>
+
+  <div class="buscador">
+    <input id="buscar" inputmode="numeric" maxlength="3" placeholder="Busca un número, ej. 777" aria-label="Buscar número">
+    <div class="resultado" id="resultado"></div>
+  </div>
+
+  <div class="leyenda"><span><i style="background:#fff;border:1.5px solid var(--borde)"></i>Disponible</span><span><i style="background:#fde8ea"></i>Apartada</span><span><i style="background:#e9ecf5"></i>Vendida</span><span><i style="background:var(--azul)"></i>Tu elección</span><span id="cargando-tablero">Cargando…</span></div>
+  <div class="tablero" id="tablero"></div>
+
+  <div class="panel-compra" id="panel">
+    <div id="panel-texto"></div>
+    <button class="btn btn-oro" id="panel-apartar">Apartar esta boleta</button>
+  </div>
+  <p class="aviso">¿Dudas? <a id="wa-dudas" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>.</p>
+  <p class="aviso">Boleta sin cancelar no entra en sorteo. Responsable: Corporación Artística y Cultural Brilla y Canta.</p>
+</div></section>
+
+<section class="donar" id="donar"><div class="envoltura">
+  <img src="img/f1_155.jpg" alt="Participantes del I Festival con gorras y kits del festival" loading="lazy">
+  <div>
+    <span class="etiqueta">Donar</span>
+    <h2>¿Prefieres donar?</h2>
+    <p class="lead">Cualquier aporte cuenta. Con tu donación ayudas a que más niños y jóvenes suban a un escenario.</p>
+    <div class="montos" id="montos">
+      <button data-v="20000">$20.000</button><button data-v="50000" class="activo">$50.000</button><button data-v="100000">$100.000</button><button data-v="0">Otro valor</button>
+    </div>
+    <div class="llave">
+      <div><div style="font-size:.85rem;color:var(--gris);font-weight:700">Llave Bre-B</div><code id="llave"></code><div style="font-size:.82rem;color:var(--gris)">A nombre de <span id="titular"></span></div></div>
+      <button class="btn btn-azul" id="copiar" style="padding:10px 18px">Copiar</button>
+    </div>
+    <p class="aviso" id="donar-nota">Desde la app de tu banco o Nequi, elige «Bre-B» y pega la llave. Luego avísanos por WhatsApp para agradecerte.</p>
+    <a class="btn btn-wa" id="donar-wa" target="_blank" rel="noopener" style="margin-top:8px">Avisar mi donación</a>
+  </div>
+</div></section>
+
+<section class="redes"><div class="envoltura">
+  <h2>Síguenos</h2>
+  <p class="lead">Mira los videos de los festivales y entérate del próximo.</p>
+  <div class="iconos">
+    <a href="#" data-red="facebook">Facebook</a><a href="#" data-red="instagram">Instagram</a><a href="#" data-red="youtube">YouTube</a><a href="#" data-red="tiktok">TikTok</a>
+  </div>
+</div></section>
+
+<footer><div class="envoltura">
+  <b>Corporación Artística y Cultural Brilla &amp; Canta</b> · NIT 901.978.603-7 · San José de Cúcuta<br>
+  corpobrillacanta@gmail.com
+</div></footer>
+
+<a class="btn btn-oro flotante" href="#rifa">🎟️ Mi boleta</a>
+<div class="visor" id="visor"><button aria-label="Cerrar">×</button><img alt=""></div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+  <form class="caja" id="form-apartar" novalidate>
+    <button type="button" class="cerrar" id="modal-cerrar" aria-label="Cerrar">×</button>
+    <h3 id="modal-titulo">Apartar boleta</h3>
+    <p id="modal-numeros" class="numeros-grandes"></p>
+    <label>Nombre completo<input id="f-nombre" autocomplete="name" maxlength="60" required></label>
+    <label>Celular (WhatsApp)<input id="f-celular" inputmode="tel" autocomplete="tel" maxlength="20" required placeholder="300 123 4567"></label>
+    <label>Ciudad o dirección <small>(opcional)</small><input id="f-direccion" maxlength="100"></label>
+    <label class="check"><input type="checkbox" id="f-autoriza"> Autorizo a la Corporación Artística y Cultural Brilla &amp; Canta a usar mi nombre y celular solo para gestionar esta rifa y avisarme el resultado (Ley 1581 de 2012).</label>
+    <p class="error" id="f-error"></p>
+    <button class="btn btn-oro" id="f-enviar" type="submit" style="width:100%">Apartar a mi nombre</button>
+    <p class="aviso" style="text-align:center">La boleta queda apartada con el sello <b style="color:var(--rojo)">DEBE</b> hasta que confirmemos tu pago.</p>
+  </form>
+</div>
+
+<script src="datos.js"></script>
+<script type="module">
+import { leer, actualizar, aleatorio, local, TS } from './js/rest.js';
+import { p3, par } from './js/boleta.js';
+const pesos = (v) => '$' + Number(v).toLocaleString('es-CO');
+const params = new URLSearchParams(location.search);
+const vendedor = (params.get('v') || 'web').toLowerCase().replace(/[^a-z]/g, '').slice(0, 20) || 'web';
+const wa = (texto) => 'https://wa.me/' + DATOS.whatsapp + '?text=' + encodeURIComponent(texto);
+const $ = (s) => document.querySelector(s);
+
+// ---------- cuenta regresiva ----------
+(function () {
+  const meta = new Date('2026-12-19T22:40:00-05:00');
+  const el = $('#cuenta');
+  function pinta() {
+    let s = Math.max(0, (meta - new Date()) / 1000);
+    const d = Math.floor(s / 86400); s -= d * 86400;
+    const h = Math.floor(s / 3600); s -= h * 3600;
+    const m = Math.floor(s / 60);
+    el.innerHTML = [[d, 'días'], [h, 'horas'], [m, 'min']].map(([v, t]) => `<div><b>${v}</b><span>${t}</span></div>`).join('');
+  }
+  pinta(); setInterval(pinta, 30000);
+})();
+
+// ---------- galería ----------
+const visor = $('#visor');
+visor.addEventListener('click', () => visor.classList.remove('abierto'));
+$('#mosaico').innerHTML = DATOS.galeria.map((f) => `<img src="img/${f}" alt="Foto del I Festival" loading="lazy">`).join('');
+document.querySelectorAll('.mosaico img, .fotos-hito img').forEach((i) => i.addEventListener('click', () => { visor.querySelector('img').src = i.src; visor.classList.add('abierto'); }));
+
+// ---------- mis boletas (guardadas en este celular) ----------
+function misBoletas() {
+  const lista = local.get('rifaMis', []);
+  $('#mis-boletas').innerHTML = lista.length ? `<div class="mis"><b>Tus boletas en este celular:</b><br>${lista.map((x) => `<a href="boleta.html?n=${p3(x.n)}&k=${x.k}">🎟️ ${p3(x.n)} y ${p3(par(x.n))}</a>`).join('')}</div>` : '';
+}
+misBoletas();
+
+// ---------- tablero en vivo ----------
+let estado = {};
+const tablero = $('#tablero');
+let elegido = null;
+function claseDe(n) { const e = estado[p3(n)]; return !e ? '' : e.e === 'pago' ? ' vendida' : ' apartada'; }
+function pintarTablero() {
+  tablero.innerHTML = [...Array(500).keys()].map((n) => {
+    const c = claseDe(n);
+    return `<button class="num${c}${elegido === n ? ' sel' : ''}" data-n="${n}" ${c ? 'disabled' : ''} title="${c ? (c.includes('vendida') ? 'Vendida' : 'Apartada') : 'Disponible'}">${p3(n)}<small>y ${p3(par(n))}</small></button>`;
+  }).join('');
+}
+async function cargarEstado() {
+  try { estado = (await leer('rifa/estado')) || {}; $('#cargando-tablero').textContent = ''; }
+  catch (e) { $('#cargando-tablero').textContent = 'Sin conexión: reintentando…'; }
+  if (elegido !== null && estado[p3(elegido)]) { elegido = null; $('#panel').classList.remove('visible'); }
+  pintarTablero();
+}
+pintarTablero(); cargarEstado(); setInterval(cargarEstado, 30000);
+tablero.addEventListener('click', (e) => { const b = e.target.closest('.num'); if (b && !b.disabled) elegir(+b.dataset.n); });
+
+function elegir(n) {
+  elegido = n;
+  tablero.querySelectorAll('.sel').forEach((x) => x.classList.remove('sel'));
+  const b = tablero.querySelector(`[data-n="${n}"]`); if (b) { b.classList.add('sel'); b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  $('#panel-texto').innerHTML = `Boleta <b>N.º ${p3(n)} y N.º ${p3(par(n))}</b><br><small>Valor ${pesos(DATOS.valor)}</small>`;
+  $('#panel').classList.add('visible');
+}
+
+// ---------- buscador ----------
+$('#buscar').addEventListener('input', (e) => {
+  const t = e.target.value.replace(/\D/g, ''); e.target.value = t;
+  const r = $('#resultado');
+  if (t.length < 3) { r.textContent = t ? 'Escribe las tres cifras.' : ''; return; }
+  const k = +t;
+  const n = k < 500 ? k : [...Array(500).keys()].find((x) => par(x) === k);
+  if (n === undefined) { r.textContent = 'Ese número no existe en la rifa.'; return; }
+  if (estado[p3(n)]) { r.innerHTML = `😕 El ${p3(k)} ya no está disponible (boleta ${p3(n)} y ${p3(par(n))}). Prueba otro.`; return; }
+  r.innerHTML = `🎉 ¡El ${p3(k)} está disponible! Viene en la boleta <b>${p3(n)} y ${p3(par(n))}</b>.`;
+  elegir(n);
+});
+
+// ---------- apartar ----------
+const modal = $('#modal');
+$('#panel-apartar').addEventListener('click', () => {
+  if (elegido === null) return;
+  $('#modal-numeros').textContent = `N.º ${p3(elegido)} y N.º ${p3(par(elegido))}`;
+  $('#f-error').textContent = ''; modal.classList.add('abierto'); setTimeout(() => $('#f-nombre').focus(), 50);
+});
+$('#modal-cerrar').addEventListener('click', () => modal.classList.remove('abierto'));
+$('#form-apartar').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const nombre = $('#f-nombre').value.trim().replace(/\s+/g, ' ');
+  const celular = $('#f-celular').value.replace(/[^\d+]/g, '');
+  const direccion = $('#f-direccion').value.trim();
+  const err = $('#f-error');
+  if (nombre.length < 3 || !/\s/.test(nombre)) return (err.textContent = 'Escribe tu nombre y apellido.');
+  if (celular.replace(/\D/g, '').length < 7) return (err.textContent = 'Escribe un celular válido.');
+  if (!$('#f-autoriza').checked) return (err.textContent = 'Marca la autorización de datos para continuar.');
+  const n = elegido, id = p3(n), k = aleatorio(24);
+  const btn = $('#f-enviar'); btn.disabled = true; btn.textContent = 'Apartando…';
+  const reserva = { nombre, celular, autoriza: true, v: vendedor, t: TS };
+  if (direccion) reserva.direccion = direccion;
+  try {
+    await actualizar('rifa', { ['estado/' + id]: { e: 'debe', t: TS, v: vendedor }, ['claves/' + id]: k, [`reservas/${id}/${k}`]: reserva });
+    const lista = local.get('rifaMis', []); lista.push({ n, k }); local.set('rifaMis', lista);
+    location.href = `boleta.html?n=${id}&k=${k}&nueva=1`;
+  } catch (e) {
+    btn.disabled = false; btn.textContent = 'Apartar a mi nombre';
+    if (e.permiso) { err.textContent = '¡Uy! Alguien acaba de apartar esa boleta. Elige otra.'; await cargarEstado(); }
+    else err.textContent = 'No hay conexión. Revisa tu internet e intenta de nuevo.';
+  }
+});
+
+// ---------- donar ----------
+let monto = 50000;
+$('#llave').textContent = DATOS.llaveDonaciones;
+$('#titular').textContent = DATOS.titularLlave;
+$('#montos').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#montos button').forEach((x) => x.classList.remove('activo')); b.classList.add('activo');
+  monto = +b.dataset.v; actualizaDonar();
+});
+function actualizaDonar() { $('#donar-wa').href = wa(monto ? `Hola, acabo de donar ${pesos(monto)} a Brilla & Canta.` : 'Hola, acabo de hacer una donación a Brilla & Canta.'); }
+actualizaDonar();
+$('#wa-dudas').href = wa('Hola, tengo una pregunta sobre la Gran Rifa de Brilla & Canta.');
+$('#copiar').addEventListener('click', async (e) => {
+  try { await navigator.clipboard.writeText(DATOS.llaveDonaciones); e.target.textContent = '¡Copiada!'; } catch (_) { e.target.textContent = 'Cópiala a mano'; }
+  setTimeout(() => (e.target.textContent = 'Copiar'), 2000);
+});
+
+// ---------- redes ----------
+document.querySelectorAll('[data-red]').forEach((a) => { const u = DATOS.redes[a.dataset.red]; if (u) { a.href = u; a.target = '_blank'; a.rel = 'noopener'; } else a.remove(); });
+if (!document.querySelector('[data-red]')) document.querySelector('.iconos').innerHTML = '<span class="chip" style="color:var(--texto)">Enlaces de redes pendientes</span>';
+</script>
+</body>
+</html>

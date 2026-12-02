@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi boleta · Gran Rifa Brilla & Canta</title>
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--azul:#1846c8;--noche:#0a1a4f;--rojo:#e11d2a;--verde:#149646;--oro:#ffc83d;--fondo:#f4f7ff;--texto:#14204a;--gris:#5b6488;--borde:#dbe3fb}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;background:var(--fondo);color:var(--texto);line-height:1.5}
+h1,h2{font-family:Fredoka,Nunito,sans-serif;line-height:1.15;margin:0 0 .4em}
+.barra{background:var(--noche);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.barra a{color:#fff;text-decoration:none;font-family:Fredoka;font-weight:600}
+.barra img{width:32px;height:32px;border-radius:50%;background:#fff}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+canvas{width:100%;height:auto;border-radius:14px;box-shadow:0 12px 32px rgba(10,26,79,.18);background:#fff;display:block}
+.tarjeta{background:#fff;border:1px solid var(--borde);border-radius:18px;padding:18px;margin-top:18px}
+.estado{display:inline-block;padding:6px 14px;border-radius:999px;font-weight:800;font-size:.9rem}
+.estado.debe{background:#fde8ea;color:var(--rojo)}
+.estado.pago{background:#dff5e7;color:var(--verde)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 22px;border-radius:999px;font-weight:800;font-size:1rem;text-decoration:none;border:0;cursor:pointer;font-family:inherit}
+.btn-oro{background:var(--oro);color:var(--noche)}
+.btn-azul{background:var(--azul);color:#fff}
+.btn-wa{background:#1fae5b;color:#fff}
+.btn-borde{background:#fff;color:var(--azul);border:2px solid var(--azul)}
+.fila{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.llave{background:var(--fondo);border-radius:14px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.llave code{font-size:1.25rem;font-weight:800;color:var(--azul);font-family:inherit}
+.gris{color:var(--gris);font-size:.9rem}
+.ok{color:var(--verde);font-weight:800}
+.err{color:var(--rojo);font-weight:800}
+.guardar{background:#fff7dc;border:1px solid #f3d27a;border-radius:14px;padding:12px 14px;margin-top:14px;font-size:.92rem}
+ol{padding-left:20px;margin:.4em 0}
+#comp-vista img{max-width:180px;border-radius:10px;margin-top:8px;border:1px solid var(--borde)}
+</style>
+</head>
+<body>
+<div class="barra"><img src="img/logo_bc.png" alt=""><a href="index.html">Brilla &amp; Canta · Gran Rifa</a></div>
+<main id="app"><p>Cargando tu boleta…</p></main>
+
+<script src="datos.js"></script>
+<script type="module">
+import { leer, guardar, actualizar, local, TS, conReintentos } from './js/rest.js';
+import { p3, par, dibujarBoleta, descargarCanvas, codigoDe } from './js/boleta.js';
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pesos = (v) => '$' + Number(v).toLocaleString('es-CO');
+const q = new URLSearchParams(location.search);
+const id = p3(String(q.get('n') || '').replace(/\D/g, '').slice(0, 3)), k = String(q.get('k') || '').replace(/[^0-9a-zA-Z]/g, '');
+const n = +id;
+const enlace = location.origin + location.pathname + `?n=${id}&k=${k}`;
+const wa = (t) => 'https://wa.me/' + DATOS.whatsapp + '?text=' + encodeURIComponent(t);
+const app = $('#app');
+
+async function cargar() {
+  if (!k || n > 499) { app.innerHTML = '<h1>Enlace incompleto</h1><p>Revisa que copiaste el enlace completo de tu boleta.</p>'; return; }
+  let r, est;
+  try { [r, est] = await Promise.all([conReintentos(() => leer(`rifa/reservas/${id}/${k}`)), conReintentos(() => leer(`rifa/estado/${id}`))]); }
+  catch (e) {
+    app.innerHTML = e.permiso ? '<h1>Esta boleta no existe</h1><p>El enlace no es válido o la reserva fue anulada. Si crees que es un error, escríbenos.</p><a class="btn btn-wa" href="' + wa('Hola, mi enlace de boleta no funciona: ' + enlace) + '">Escribir por WhatsApp</a>'
+      : '<h1>Sin conexión</h1><p>Revisa tu internet y vuelve a cargar la página.</p>';
+    return;
+  }
+  if (!r) { app.innerHTML = '<h1>Esta boleta no existe</h1><p>La reserva fue anulada o el enlace no es válido.</p><a class="btn btn-azul" href="index.html#rifa">Elegir otra boleta</a>'; return; }
+  const pagada = est && est.e === 'pago';
+  const lista = local.get('rifaMis', []); if (!lista.some((x) => x.n === n && x.k === k)) { lista.push({ n, k }); local.set('rifaMis', lista); }
+  pintar(r, pagada);
+}
+
+function pintar(r, pagada) {
+  const nombreArchivo = `Boleta_${id}-${p3(par(n))}_Brilla_y_Canta${pagada ? '' : '_DEBE'}.png`;
+  app.innerHTML = `
+    ${q.get('nueva') && !pagada ? '<h1>¡Listo! Tu boleta quedó apartada 🎉</h1>' : `<h1>Tu boleta ${id} y ${p3(par(n))}</h1>`}
+    <p><span class="estado ${pagada ? 'pago' : 'debe'}">${pagada ? '✔ PAGÓ: ya participas en el sorteo' : '● DEBE: pendiente de pago'}</span></p>
+    <canvas id="lienzo" aria-label="Boleta digital"></canvas>
+    <div class="fila"><button class="btn ${pagada ? 'btn-oro' : 'btn-borde'}" id="descargar">⬇ Descargar boleta${pagada ? '' : ' (DEBE)'}</button></div>
+    ${pagada ? `
+      <div class="tarjeta"><h2>¡Gracias por apoyar a Brilla &amp; Canta!</h2>
+      <p>Tu pago fue confirmado. Juegas el <b>19 de diciembre de 2026</b> con la <b>Lotería de Boyacá</b>: ganas los <b>$3.000.000</b> si cualquiera de tus dos números coincide con las tres últimas cifras del premio mayor.</p>
+      <p class="gris">Código de tu boleta: <b>${codigoDe(n, k)}</b></p></div>` : `
+      <div class="tarjeta"><h2>Cómo pagar</h2>
+        <ol><li>Abre la app de tu banco o Nequi y elige <b>Bre-B</b> (o «enviar con llave»).</li>
+        <li>Pega esta llave y envía <b>${pesos(DATOS.valor)}</b>:</li></ol>
+        <div class="llave"><div><code>${esc(DATOS.llaveDonaciones)}</code><div class="gris">A nombre de ${esc(DATOS.titularLlave)}</div></div><button class="btn btn-azul" id="copiar">Copiar</button></div>
+        <ol start="3"><li>Toma una foto o captura del comprobante y súbela aquí:</li></ol>
+        <input type="file" id="comp" accept="image/*,application/pdf" hidden>
+        <div class="fila"><button class="btn btn-oro" id="subir">📎 Subir comprobante</button></div>
+        <p id="comp-estado" class="gris">${r.tc ? '<span class="ok">✔ Ya recibimos tu comprobante. Lo estamos verificando.</span> Si quieres, puedes subir otro.' : ''}</p>
+        <div id="comp-vista"></div>
+        <p class="gris">Cuando confirmemos el pago, vuelve a este mismo enlace: tu boleta cambiará a <b style="color:var(--verde)">PAGÓ</b>. Recuerda: boleta sin cancelar no entra en sorteo.</p>
+        <div class="fila"><a class="btn btn-wa" target="_blank" rel="noopener" href="${wa(`Hola, aparté la boleta ${id} y ${p3(par(n))} a nombre de ${r.nombre}. ${r.tc ? 'Ya subí el comprobante.' : ''} Mi enlace: ${enlace}`)}">Avisar por WhatsApp</a></div>
+      </div>`}
+    <div class="guardar">📌 <b>Guarda este enlace</b>: es la llave de tu boleta. Te lo enviamos también por WhatsApp.<br>
+      <button class="btn btn-borde" id="copiar-enlace" style="margin-top:8px;padding:9px 16px">Copiar enlace</button></div>
+    <p style="margin-top:24px"><a href="index.html">← Volver a la página de la rifa</a></p>`;
+
+  dibujarBoleta($('#lienzo'), { n, nombre: r.nombre, celular: r.celular, k, pagada });
+  $('#descargar').onclick = () => descargarCanvas($('#lienzo'), nombreArchivo);
+  $('#copiar-enlace').onclick = (e) => copiar(enlace, e.target);
+  if (!pagada) {
+    $('#copiar').onclick = (e) => copiar(DATOS.llaveDonaciones, e.target);
+    $('#subir').onclick = () => $('#comp').click();
+    $('#comp').onchange = subir;
+  }
+}
+
+async function copiar(t, b) {
+  const o = b.textContent;
+  try { await navigator.clipboard.writeText(t); b.textContent = '¡Copiado!'; } catch (_) { prompt('Copia este texto:', t); }
+  setTimeout(() => (b.textContent = o), 2000);
+}
+
+function aJpeg(file) {
+  return new Promise((ok, mal) => {
+    const url = URL.createObjectURL(file); const img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      ok(c.toDataURL('image/jpeg', 0.8));
+    };
+    img.onerror = () => mal(new Error('imagen'));
+    img.src = url;
+  });
+}
+const aDataUrl = (file) => new Promise((ok, mal) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = mal; fr.readAsDataURL(file); });
+
+async function subir(ev) {
+  const f = ev.target.files[0]; if (!f) return;
+  const est = $('#comp-estado');
+  try {
+    let dataUrl, mime;
+    if (f.type === 'application/pdf') { if (f.size > 2.5e6) throw new Error('grande'); dataUrl = await aDataUrl(f); mime = 'application/pdf'; }
+    else { dataUrl = await aJpeg(f); mime = 'image/jpeg'; }
+    est.innerHTML = 'Subiendo…';
+    const b64 = dataUrl.split(',')[1];
+    await conReintentos(() => guardar(`rifa/comprobantes/${id}/${k}`, { mime, nombre: f.name.slice(0, 80), b64, t: TS }));
+    await conReintentos(() => guardar(`rifa/reservas/${id}/${k}/tc`, TS));
+    est.innerHTML = '<span class="ok">✔ ¡Recibimos tu comprobante!</span> Lo verificamos y te avisamos por WhatsApp.';
+    $('#comp-vista').innerHTML = mime.startsWith('image') ? `<img src="${dataUrl}" alt="Comprobante enviado">` : '📄 ' + esc(f.name);
+  } catch (e) {
+    est.innerHTML = '<span class="err">' + (e.message === 'grande' ? 'El PDF pesa mucho (máx. 2,5 MB). Sube una captura de pantalla.' : e.permiso ? 'Esta boleta ya fue confirmada o anulada.' : e.message === 'imagen' ? 'No pudimos leer esa imagen. Prueba con una captura de pantalla.' : 'No se pudo subir. Revisa tu conexión e intenta de nuevo.') + '</span>';
+  } finally { ev.target.value = ''; }
+}
+
+cargar();
+</script>
+</body>
+</html>
