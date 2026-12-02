@@ -111,7 +111,7 @@ function arrancar() {
     <div class="tarjeta">
       <div class="filtros" id="filtros">
         <button data-f="revisar">Por revisar</button><button data-f="debe">Deben</button><button data-f="pago">Pagadas</button><button data-f="todas">Todas</button>
-        <input id="buscar" placeholder="Buscar número o nombre" style="flex:1;min-width:160px">
+        <input id="buscar" inputmode="search" placeholder="Buscar número (ej. 013 o 962) o nombre" style="flex:1;min-width:200px">
       </div>
       <table><thead><tr><th>Boleta</th><th>Comprador</th><th>Origen</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="filas"></tbody></table>
     </div>
@@ -159,8 +159,20 @@ function pintar() {
   ].map(([v, t]) => `<div><b>${v}</b><span>${t}</span></div>`).join('');
   document.querySelectorAll('#filtros button').forEach((b) => b.classList.toggle('activo', b.dataset.f === filtro));
   let lista = filtro === 'revisar' ? revisar : filtro === 'debe' ? deben : filtro === 'pago' ? pagas : todas;
-  if (busca) lista = lista.filter((x) => x.id.includes(busca) || p3(par(x.n)).includes(busca) || String(x.d.nombre || '').toLowerCase().includes(busca));
-  $('#filas').innerHTML = lista.length ? lista.map((x) => {
+  let libre = '';
+  if (busca) {
+    // la búsqueda revisa TODAS las boletas, sin importar la pestaña elegida
+    const soloNum = /^\d{1,3}$/.test(busca);
+    lista = todas.filter((x) => soloNum ? (x.id.includes(busca) || p3(par(x.n)).includes(busca)) : String(x.d.nombre || '').toLowerCase().includes(busca));
+    if (soloNum && busca.length === 3) {
+      const n = numeroDe(busca);
+      if (n !== null && !ESTADO[p3(n)]) libre = `<tr class="libre"><td><span class="num">${p3(n)} · ${p3(par(n))}</span><div class="peq">Talonario: ${talonarioDe(n)}</div></td>
+        <td colspan="3"><span class="chip pago" style="background:#e6efff;color:var(--azul)">DISPONIBLE</span> <span class="peq">Nadie la ha apartado ni comprado.</span></td>
+        <td><button class="btn oro" data-libre="${p3(n)}">Registrar venta de esta boleta</button></td></tr>`;
+      else if (n === null) libre = `<tr><td colspan="5" class="peq">El ${esc(busca)} no corresponde a ninguna boleta.</td></tr>`;
+    }
+  }
+  $('#filas').innerHTML = libre + (lista.length ? lista.map((x) => {
     const chip = x.est.e === 'pago' ? `<span class="chip pago">PAGÓ</span><div class="peq">${esc(x.d.pagoPor || '')} ${fecha(x.d.tp)}</div>`
       : x.d.tc ? `<span class="chip rev">Comprobante ${fecha(x.d.tc)}</span>` : `<span class="chip debe">DEBE</span>`;
     return `<tr data-id="${x.id}">
@@ -175,7 +187,7 @@ function pintar() {
         <button class="btn gris" data-a="boleta">Boleta</button>
         <button class="btn rojo" data-a="anular">Anular</button>
       </div></td></tr>`;
-  }).join('') : `<tr><td colspan="5" class="peq">No hay boletas en esta lista.</td></tr>`;
+  }).join('') : (libre ? '' : `<tr><td colspan="5" class="peq">${busca ? 'Ninguna boleta registrada coincide con la búsqueda.' : 'No hay boletas en esta lista.'}</td></tr>`));
   $('#filas').onclick = accion;
   const web = todas.filter((x) => !x.d.fisica);
   const por = (q) => web.filter((x) => talonarioDe(x.n) === q).map((x) => x.id).join(', ') || 'ninguna';
@@ -183,6 +195,8 @@ function pintar() {
 }
 
 async function accion(e) {
+  const l = e.target.closest('button[data-libre]');
+  if (l) { $('#v-num').value = l.dataset.libre; $('#v-nombre').focus(); $('#v-num').closest('.tarjeta').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   const b = e.target.closest('button[data-a]'); if (!b) return;
   const id = b.closest('tr').dataset.id, n = +id;
   const porK = RES[id] || {}, k = Object.keys(porK)[0], d = k ? porK[k] : {};
