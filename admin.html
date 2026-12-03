@@ -51,12 +51,12 @@ td .acciones{display:flex;gap:6px;flex-wrap:wrap}
 </style>
 </head>
 <body>
-<header><b>🎟️ Panel de la Gran Rifa</b><span id="quien"></span></header>
+<header><b>🎟️ Panel de la Gran Rifa</b><span><a href="difusion.html" style="color:#ffc83d;font-weight:700;text-decoration:none">📣 Difusión</a> · <span id="quien"></span></span></header>
 <main id="app"><p>Conectando…</p></main>
 <div class="modal" id="modal"><div class="caja" id="modal-caja"></div></div>
 <div id="aviso"></div>
 
-<script src="datos.js?v=20261203b"></script>
+<script src="datos.js?v=20261204"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script type="module">
 import { CONFIG_FIREBASE } from './js/config.js';
@@ -130,6 +130,7 @@ function arrancar() {
         <label>Celular<input id="v-cel" inputmode="tel" maxlength="20"></label>
         <label>Estado<select id="v-estado"><option value="pago">Pagó</option><option value="debe">Debe</option></select></label>
         <label>Vendida por<select id="v-vend"><option value="victor">Víctor</option><option value="pedro">Pedro</option></select></label>
+        <label id="v-recibe-l">Dinero recibido por<select id="v-recibe"><option>Víctor</option><option>Pedro</option></select></label>
         <button class="btn oro" id="v-guardar">Registrar</button>
       </div><p class="peq" id="v-info"></p>
     </div>
@@ -137,9 +138,14 @@ function arrancar() {
     <div class="tarjeta"><h2>Sorteo</h2>
       <div class="grid-form"><label>Tres últimas cifras del premio mayor (Lotería de Boyacá)<input id="s-num" inputmode="numeric" maxlength="3"></label><button class="btn azul" id="s-buscar">Buscar ganador</button></div>
       <div id="s-res" style="margin-top:10px"></div>
+      <p style="margin-bottom:0"><button class="btn wa" id="s-avisar" style="display:none">📣 Avisar el resultado a los compradores</button></p>
     </div>
     <div class="tarjeta"><h2>Exportar</h2><button class="btn gris" id="excel">⬇ Descargar Excel de las 500 boletas</button></div>`;
   $('#v-vend').value = /pedro/i.test(quien()) ? 'pedro' : 'victor';
+  $('#v-recibe').value = /pedro/i.test(quien()) ? 'Pedro' : 'Víctor';
+  $('#v-estado').onchange = () => ($('#v-recibe-l').style.display = $('#v-estado').value === 'pago' ? '' : 'none');
+  $('#s-avisar').onclick = avisarResultado;
+  ventaPendiente();
   $('#filtros').onclick = (e) => { const b = e.target.closest('button'); if (b) { filtro = b.dataset.f; pintar(); } };
   $('#buscar').oninput = (e) => { busca = e.target.value.trim().toLowerCase(); pintar(); };
   $('#v-guardar').onclick = registrarVenta;
@@ -164,6 +170,9 @@ function pintar() {
   $('#cifras').innerHTML = [
     [pagas.length, 'pagadas'], [revisar.length, 'comprobantes por revisar'], [deben.length - revisar.length, 'apartadas sin comprobante'],
     [500 - todas.length, 'disponibles'], [pesos(pagas.length * VALOR), 'recaudado (confirmado)'],
+    [pesos(pagas.filter((x) => x.d.recibe === 'Víctor').length * VALOR), '💵 en poder de Víctor'],
+    [pesos(pagas.filter((x) => x.d.recibe === 'Pedro').length * VALOR), '💵 en poder de Pedro'],
+    ...(pagas.some((x) => !x.d.recibe) ? [[pesos(pagas.filter((x) => !x.d.recibe).length * VALOR), '💵 sin indicar quién lo tiene']] : []),
   ].map(([v, t]) => `<div><b>${v}</b><span>${t}</span></div>`).join('');
   document.querySelectorAll('#filtros button').forEach((b) => b.classList.toggle('activo', b.dataset.f === filtro));
   let lista = filtro === 'revisar' ? revisar : filtro === 'debe' ? deben : filtro === 'pago' ? pagas : todas;
@@ -181,7 +190,7 @@ function pintar() {
     }
   }
   $('#filas').innerHTML = libre + (lista.length ? lista.map((x) => {
-    const chip = x.est.e === 'pago' ? `<span class="chip pago">PAGÓ</span><div class="peq">${esc(x.d.pagoPor || '')} ${fecha(x.d.tp)}</div>`
+    const chip = x.est.e === 'pago' ? `<span class="chip pago">PAGÓ</span><div class="peq">${esc(x.d.pagoPor || '')} ${fecha(x.d.tp)}</div><div class="peq">💵 ${x.d.recibe ? 'Lo tiene ' + esc(x.d.recibe) : '<span style="color:var(--rojo)">¿quién lo recibió?</span>'}</div>`
       : x.d.tc ? `<span class="chip rev">Comprobante ${fecha(x.d.tc)}</span>` : `<span class="chip debe">DEBE</span>`;
     return `<tr data-id="${x.id}">
       <td><span class="num">${x.id} · ${p3(par(x.n))}</span><div class="peq">Talonario: ${talonarioDe(x.n)}</div></td>
@@ -219,13 +228,13 @@ async function accion(e) {
         ${c.mime.startsWith('image') ? `<img src="${src}">` : `<a class="btn azul" download="comprobante_${id}.pdf" href="${src}">Abrir PDF</a>`}
         <p><button class="btn verde" id="m-conf">✔ Sí llegó: confirmar pago</button> <button class="btn gris" id="m-cerrar">Cerrar</button></p>`);
       $('#m-cerrar').onclick = cerrarModal;
-      $('#m-conf').onclick = async () => { await confirmar(id, k); cerrarModal(); };
+      $('#m-conf').onclick = async () => { cerrarModal(); const q = await pedirRecibe(id, d, 'Víctor'); if (q) await confirmar(id, k, q); };
     } else if (a === 'confirmar') {
-      if (!confirm(`¿Confirmas que llegaron ${pesos(VALOR)} por la boleta ${id} (${d.nombre})? Revísalo en la app del banco.`)) return;
-      await confirmar(id, k);
+      const q = await pedirRecibe(id, d, /pedro/i.test(quien()) ? 'Pedro' : 'Víctor');
+      if (q) await confirmar(id, k, q);
     } else if (a === 'adebe') {
       if (!confirm(`¿Devolver la boleta ${id} a DEBE?`)) return;
-      await fb.update(r('rifa'), { [`estado/${id}/e`]: 'debe', [`reservas/${id}/${k}/tp`]: null, [`reservas/${id}/${k}/pagoPor`]: null });
+      await fb.update(r('rifa'), { [`estado/${id}/e`]: 'debe', [`reservas/${id}/${k}/tp`]: null, [`reservas/${id}/${k}/pagoPor`]: null, [`reservas/${id}/${k}/recibe`]: null });
       aviso('Boleta ' + id + ' volvió a DEBE.');
     } else if (a === 'anular') {
       if (!confirm(`¿Anular la boleta ${id} de ${d.nombre}? Queda libre otra vez y su enlace deja de funcionar.`)) return;
@@ -244,9 +253,48 @@ async function accion(e) {
     }
   } catch (err) { aviso(esPermiso(err) ? 'Sin permiso.' : 'No se pudo: sin conexión.'); }
 }
-async function confirmar(id, k) {
-  await fb.update(r('rifa'), { [`estado/${id}/e`]: 'pago', [`reservas/${id}/${k}/tp`]: fb.serverTimestamp(), [`reservas/${id}/${k}/pagoPor`]: quien() || 'admin' });
+async function confirmar(id, k, recibe) {
+  await fb.update(r('rifa'), { [`estado/${id}/e`]: 'pago', [`reservas/${id}/${k}/tp`]: fb.serverTimestamp(), [`reservas/${id}/${k}/pagoPor`]: quien() || 'admin', [`reservas/${id}/${k}/recibe`]: recibe });
   aviso('✔ Boleta ' + id + ' confirmada. Envíale la boleta por WhatsApp.');
+}
+// Pregunta quién recibió el dinero antes de confirmar un pago
+function pedirRecibe(id, d, def) {
+  return new Promise((ok) => {
+    abrirModal(`<h2>Confirmar pago · boleta ${id}</h2><p><b>${esc(d.nombre)}</b> · ${esc(d.celular || '')}</p>
+      <p>¿Quién recibió los <b>${pesos(VALOR)}</b>? <span class="peq">(revísalo antes en la app del banco o en el efectivo)</span></p>
+      <p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ${def === 'Víctor' ? 'verde' : 'gris'}" data-q="Víctor">💵 Víctor</button>
+      <button class="btn ${def === 'Pedro' ? 'verde' : 'gris'}" data-q="Pedro">💵 Pedro</button>
+      <button class="btn rojo" data-q="">Cancelar</button></p>`);
+    $('#modal-caja').onclick = (e) => { const b = e.target.closest('[data-q]'); if (!b) return; $('#modal-caja').onclick = null; cerrarModal(); ok(b.dataset.q || null); };
+  });
+}
+// Datos que manda la página de difusión cuando alguien aparta una boleta
+function ventaPendiente() {
+  if (!$('#v-nombre')) return;
+  let v = null; try { v = JSON.parse(localStorage.getItem('rifaVentaPendiente') || 'null'); localStorage.removeItem('rifaVentaPendiente'); } catch (e) {}
+  if (!v) return;
+  $('#v-nombre').value = v.nombre || ''; $('#v-cel').value = v.cel || ''; $('#v-estado').value = 'debe'; $('#v-estado').onchange();
+  $('#v-num').focus(); $('#v-num').closest('.tarjeta').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  aviso('Datos de ' + (v.nombre || 'la persona') + ' listos: escribe el número de la boleta y registra.');
+}
+window.addEventListener('hashchange', ventaPendiente);
+window.addEventListener('focus', ventaPendiente);
+// Resultado del sorteo: un mensaje por comprador, uno a uno
+let ULTIMO_SORTEO = null;
+function avisarResultado() {
+  if (!ULTIMO_SORTEO) return;
+  const { t, id, n, gano } = ULTIMO_SORTEO;
+  const lista = filasDatos().filter((x) => x.d.celular && telWa(x.d.celular).length >= 10);
+  const txt = (x) => `¡Hola ${String(x.d.nombre || '').split(' ')[0]}! Te contamos el resultado de la Gran Rifa Brilla & Canta: el premio mayor de la Lotería de Boyacá terminó en ${t}, que corresponde a la boleta ${id} y ${p3(par(n))}. ` +
+    (x.id === id && gano ? '🎉 ¡Es TU boleta! ¡Ganaste los $3.000.000! Te escribimos para coordinar la entrega.' : (gano ? `La boleta ganadora es de ${String(gano).split(' ')[0]}. ` : 'Esa boleta no se vendió, así que el premio queda desierto según el reglamento. ') + '¡Muchas gracias por apoyar a nuestros niños y jóvenes cantantes!');
+  abrirModal(`<h2>Avisar el resultado (${lista.length} compradores)</h2>
+    <p class="peq">Toca cada botón: se abre WhatsApp con el mensaje listo. Envíalos con calma, uno a uno.</p>
+    <div id="av-lista">${lista.map((x) => `<p style="display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--borde);padding-bottom:6px">
+      <span><b>${esc(x.d.nombre)}</b> <span class="peq">${x.id} · ${esc(x.d.celular)}</span></span>
+      <a class="btn wa" target="_blank" href="https://wa.me/${telWa(x.d.celular)}?text=${encodeURIComponent(txt(x))}" data-av>Enviar</a></p>`).join('') || '<p class="peq">No hay compradores con celular.</p>'}</div>
+    <p><button class="btn gris" id="m-cerrar">Cerrar</button></p>`);
+  $('#m-cerrar').onclick = cerrarModal;
+  $('#av-lista').onclick = (e) => { const a = e.target.closest('[data-av]'); if (a) { a.textContent = '✔ Abierto'; a.classList.remove('wa'); a.classList.add('gris'); } };
 }
 function abrirModal(html) { $('#modal-caja').innerHTML = html; $('#modal').classList.add('abierto'); }
 function cerrarModal() { $('#modal').classList.remove('abierto'); }
@@ -268,7 +316,7 @@ async function registrarVenta() {
   if (ESTADO[id]) return (info.textContent = `La boleta ${id} ya está registrada a nombre de otra persona.`);
   const k = aleatorio(24), e = $('#v-estado').value, v = $('#v-vend').value;
   const datos = { nombre, celular: cel, t: fb.serverTimestamp(), v, fisica: true, autoriza: true };
-  if (e === 'pago') { datos.tp = fb.serverTimestamp(); datos.pagoPor = quien() || 'admin'; }
+  if (e === 'pago') { datos.tp = fb.serverTimestamp(); datos.pagoPor = quien() || 'admin'; datos.recibe = $('#v-recibe').value; }
   try {
     await fb.update(r('rifa'), { [`estado/${id}`]: { e, t: fb.serverTimestamp(), v }, [`claves/${id}`]: k, [`reservas/${id}/${k}`]: datos });
     const txt = `¡Hola ${nombre}! Gracias por comprar la boleta ${id} y ${p3(par(n))} de la Gran Rifa Brilla & Canta. Aquí está tu boleta digital: ${enlaceDe(id, k)}`;
@@ -280,6 +328,7 @@ function sorteo() {
   const t = $('#s-num').value.replace(/\D/g, ''); const out = $('#s-res');
   if (t.length !== 3) return (out.textContent = 'Escribe las tres cifras.');
   const n = numeroDe(t); const id = p3(n); const est = ESTADO[id]; const porK = RES[id] || {}; const d = porK[Object.keys(porK)[0]] || {};
+  ULTIMO_SORTEO = { t, id, n, gano: est && est.e === 'pago' ? d.nombre : null }; $('#s-avisar').style.display = '';
   out.innerHTML = `El ${t} está en la boleta <b class="num">${id} · ${p3(par(n))}</b> (talonario de ${talonarioDe(n)}).<br>` +
     (!est ? '⚠️ Esa boleta no se vendió.' : est.e === 'pago' ? `🏆 <b>Ganador: ${esc(d.nombre)}</b> · ${esc(d.celular)} · PAGÓ` : `⚠️ La boleta está a nombre de ${esc(d.nombre)} pero figura como DEBE (sin pagar): según la boleta, no entra en sorteo.`);
 }
@@ -289,9 +338,9 @@ function excel() {
     const id = p3(n), est = ESTADO[id], porK = RES[id] || {}, d = porK[Object.keys(porK)[0]] || {};
     filas.push({ 'Número 1': id, 'Número 2': p3(par(n)), 'Talonario de': talonarioDe(n), Estado: !est ? 'Disponible' : est.e === 'pago' ? 'Pagada' : d.tc ? 'Apartada (con comprobante)' : 'Apartada (debe)',
       Origen: est ? (ORIGEN[est.v] || est.v || '') : '', Comprador: d.nombre || '', Celular: d.celular || '', Dirección: d.direccion || '',
-      'Valor pagado': est && est.e === 'pago' ? VALOR : '', 'Confirmó': d.pagoPor || '', 'Fecha apartada': d.t ? new Date(d.t).toLocaleString('es-CO') : '', 'Fecha pago': d.tp ? new Date(d.tp).toLocaleString('es-CO') : '' });
+      'Valor pagado': est && est.e === 'pago' ? VALOR : '', 'Confirmó': d.pagoPor || '', 'Dinero recibido por': d.recibe || '', 'Fecha apartada': d.t ? new Date(d.t).toLocaleString('es-CO') : '', 'Fecha pago': d.tp ? new Date(d.tp).toLocaleString('es-CO') : '' });
   }
-  const ws = XLSX.utils.json_to_sheet(filas); ws['!cols'] = [8, 8, 12, 24, 10, 28, 14, 22, 12, 10, 18, 18].map((w) => ({ wch: w }));
+  const ws = XLSX.utils.json_to_sheet(filas); ws['!cols'] = [8, 8, 12, 24, 10, 28, 14, 22, 12, 10, 14, 18, 18].map((w) => ({ wch: w }));
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Boletas');
   XLSX.writeFile(wb, `Rifa_Brilla_y_Canta_${new Date().toISOString().slice(0, 10)}.xlsx`);
 }

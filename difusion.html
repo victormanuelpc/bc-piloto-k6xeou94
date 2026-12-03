@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Difusión por WhatsApp · Brilla &amp; Canta</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" sizes="64x64" href="img/icono-panel-64.png">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--txt:#1d2433;--gris:#667085;--borde:#e3e6ee;--azul:#1f4fd1;--azul2:#e8eefc;--verde:#128c4a;--verde2:#e3f5ea;--rojo:#c23b3b;--rojo2:#fbe9e9;--oro:#b7860b;--oro2:#fbf3dc}
+@media (prefers-color-scheme:dark){:root{--bg:#12151c;--card:#1b2029;--txt:#e8ebf2;--gris:#9aa3b5;--borde:#2c3340;--azul:#7aa2ff;--azul2:#1f2a44;--verde:#4cc985;--verde2:#173326;--rojo:#ff7b7b;--rojo2:#3a1e1e;--oro:#e7b843;--oro2:#3a3018}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--card);border-bottom:1px solid var(--borde);padding:12px 16px;position:sticky;top:0;z-index:5}
+h1{font-size:1.15rem;margin:0 0 6px}
+.stats{display:flex;flex-wrap:wrap;gap:6px;font-size:.82rem}
+.stats span{background:var(--bg);border:1px solid var(--borde);border-radius:99px;padding:2px 10px}
+.stats b{font-variant-numeric:tabular-nums}
+nav{display:flex;gap:4px;margin-top:10px;overflow-x:auto}
+nav button{border:0;background:none;padding:8px 12px;border-radius:8px;font:inherit;font-weight:600;color:var(--gris);cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--azul2);color:var(--azul)}
+main{max-width:980px;margin:0 auto;padding:16px}
+.panel{display:none}.panel.on{display:block}
+.card{background:var(--card);border:1px solid var(--borde);border-radius:12px;padding:16px;margin-bottom:12px}
+.ayuda{color:var(--gris);font-size:.88rem;margin:0 0 12px}
+.fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=text],input[type=number],select,textarea{font:inherit;color:var(--txt);background:var(--card);border:1px solid var(--borde);border-radius:8px;padding:7px 10px}
+textarea{width:100%;min-height:64px;resize:vertical}
+.btn{font:inherit;font-weight:600;border:1px solid var(--borde);background:var(--card);color:var(--txt);border-radius:8px;padding:8px 14px;cursor:pointer}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.azul{background:var(--azul);border-color:var(--azul);color:#fff}
+.btn.verde{background:var(--verde);border-color:var(--verde);color:#fff}
+.btn.rojo{color:var(--rojo);border-color:var(--rojo)}
+.btn.peq{padding:4px 10px;font-size:.85rem}
+.chip{display:inline-block;background:var(--azul2);color:var(--azul);border-radius:99px;padding:1px 9px;font-size:.78rem;margin:2px 3px 0 0;cursor:pointer;border:0;font-family:inherit}
+.pill{display:inline-block;border-radius:99px;padding:1px 9px;font-size:.75rem;font-weight:700}
+.p-si{background:var(--verde2);color:var(--verde)}.p-no{background:var(--rojo2);color:var(--rojo)}.p-pend{background:var(--bg);color:var(--gris);border:1px solid var(--borde)}.p-oro{background:var(--oro2);color:var(--oro)}
+/* revisar */
+.rev-nombre{font-size:1.5rem;font-weight:700;margin:0}
+.rev-num{color:var(--gris);font-variant-numeric:tabular-nums}
+.grupos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:14px}
+.grupos .btn{padding:12px;text-align:left}
+.grupos .btn kbd,.teclas kbd{font:600 .75rem ui-monospace,monospace;border:1px solid var(--borde);border-radius:4px;padding:0 5px;margin-right:6px;color:var(--gris)}
+.teclas{color:var(--gris);font-size:.8rem;margin-top:10px}
+/* lista */
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+td,th{padding:8px 6px;border-bottom:1px solid var(--borde);vertical-align:top;text-align:left}
+th{font-size:.78rem;color:var(--gris);font-weight:600}
+td input[type=text]{width:110px;padding:4px 8px}
+td select{padding:4px 6px}
+.sub{color:var(--gris);font-size:.8rem}
+.msg{background:var(--verde2);border-radius:10px;padding:8px 12px;font-size:.9rem;white-space:pre-wrap;margin:6px 0}
+.item{border-bottom:1px solid var(--borde);padding:12px 0}
+.item:last-child{border-bottom:0}
+.contador{font-size:1.05rem;font-weight:700}
+.alerta{background:var(--oro2);color:var(--oro);border-radius:8px;padding:8px 12px;font-size:.9rem;margin:8px 0}
+.oculto{display:none!important}
+@media (max-width:640px){td:nth-child(3),th:nth-child(3){display:none}main{padding:12px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="fila" style="justify-content:space-between"><h1 style="margin:0">📣 Difusión por WhatsApp · <span id="yo-nom"></span></h1><a class="btn peq" href="admin.html">← Volver al panel</a></div>
+  <div class="stats" id="stats"></div>
+  <nav id="tabs">
+    <button data-t="revisar" class="on">1. Revisar</button>
+    <button data-t="lista">2. Lista completa</button>
+    <button data-t="saludar">3. Saludar</button>
+    <button data-t="seguir">4. Seguimiento</button>
+    <button data-t="ajustes">5. Mensajes y respaldo</button>
+  </nav>
+</header>
+<main>
+<section class="card oculto" id="importar">
+  <h2 style="margin-top:0">Cargue sus contactos</h2>
+  <p>La difusión trabaja con <b>sus propios contactos</b>. Se leen y se guardan <b>solo en este navegador</b>: no se suben a internet ni los ve nadie más del equipo.</p>
+  <ol>
+    <li>En el computador entre a <b>contacts.google.com</b> con la cuenta de su celular.</li>
+    <li>Menú de la izquierda → <b>Exportar</b> → <b>Todos los contactos</b> → formato <b>CSV de Google</b> → <b>Exportar</b>.</li>
+    <li>Cargue aquí el archivo <code>contacts.csv</code> que se descargó.</li>
+  </ol>
+  <label class="btn azul">Cargar contacts.csv <input type="file" id="i-csv" accept=".csv,text/csv" class="oculto"></label>
+  <p class="sub" id="i-info">También sirve cualquier CSV con columnas «Nombre» y «Celular». Si ya trabajó con el asistente de saludos en el computador, después de cargar los contactos puede subir su respaldo en «Mensajes y respaldo».</p>
+</section>
+<div id="aviso-storage" class="alerta oculto">Este navegador no está guardando el avance. Use Firefox o Chrome normal (no ventana privada).</div>
+
+<!-- 1. REVISAR -->
+<section class="panel on" id="p-revisar">
+  <p class="ayuda">Decida contacto por contacto. Si le escribe, elija el grupo; si no, toque <b>No</b>. Todo se guarda solo en este computador.</p>
+  <div class="card fila">
+    <label><input type="checkbox" id="r-fav"> Solo favoritos ★</label>
+    <input type="text" id="r-buscar" placeholder="Filtrar por nombre o etiqueta…" style="flex:1;min-width:180px">
+    <span class="sub" id="r-quedan"></span>
+  </div>
+  <div class="card" id="r-tarjeta"></div>
+</section>
+
+<!-- 2. LISTA -->
+<section class="panel" id="p-lista">
+  <p class="ayuda">Busque por nombre o etiqueta (lo que está después del guion bajo, por ejemplo «Rappi» o «Salesio») y marque muchos de una vez.</p>
+  <div class="card">
+    <div class="fila">
+      <input type="text" id="l-buscar" placeholder="Buscar…" style="flex:1;min-width:180px">
+      <select id="l-estado"><option value="">Todos</option><option value="pend">Sin revisar</option><option value="si">Sí</option><option value="no">No</option><option value="inv">Número incompleto</option></select>
+      <select id="l-grupo"><option value="">Cualquier grupo</option></select>
+      <label><input type="checkbox" id="l-fav"> ★</label>
+    </div>
+    <div style="margin-top:8px"><span class="sub">Etiquetas más usadas:</span> <span id="l-chips"></span></div>
+    <div style="margin-top:6px"><span class="sub">Sugeridos para descartar:</span> <button class="chip" id="l-sugeridos" style="background:var(--rojo2);color:var(--rojo)">clientes, apps y servicios</button></div>
+    <div class="fila" style="margin-top:12px;border-top:1px solid var(--borde);padding-top:10px">
+      <b id="l-cuenta"></b>
+      <span class="sub">Marcar todos los de esta búsqueda:</span>
+      <button class="btn peq rojo" id="l-masivo-no">No</button>
+      <select id="l-masivo-grupo"></select>
+      <button class="btn peq" id="l-masivo-si">Sí, en ese grupo</button>
+      <button class="btn peq" id="l-masivo-pend">Sin revisar</button>
+    </div>
+  </div>
+  <div class="card" style="padding:4px 12px;overflow-x:auto">
+    <table><thead><tr><th>Contacto</th><th>Decisión</th><th>Nombre para saludar</th></tr></thead><tbody id="l-tabla"></tbody></table>
+    <div style="text-align:center;padding:12px"><button class="btn" id="l-mas">Mostrar más</button></div>
+  </div>
+</section>
+
+<!-- 3. SALUDAR -->
+<section class="panel" id="p-saludar">
+  <div class="card">
+    <div class="fila" style="justify-content:space-between">
+      <div><div class="contador" id="s-hoy"></div><div class="sub">Recomendado: 30 a 50 por día, con pausas entre mensajes.</div></div>
+      <div class="sub" id="s-pausa"></div>
+    </div>
+    <div id="s-alerta"></div>
+  </div>
+  <p class="ayuda">Primero solo el saludo, sin enlace. Toque <b>Saludar</b>: se abre WhatsApp con el mensaje escrito; revíselo y presione enviar. La invitación a la rifa va en el paso 4, cuando le respondan.</p>
+  <div class="card" id="s-lista"></div>
+</section>
+
+<!-- 4. SEGUIMIENTO -->
+<section class="panel" id="p-seguir">
+  <p class="ayuda">Cuando alguien le responda, toque <b>Enviar invitación</b>: se abre su chat con el mensaje de la Corporación y el enlace de la página. Si aparta una boleta, toque <b>Apartó → registrar en el panel</b> y sus datos quedan listos en «Registrar una venta».</p>
+  <div class="card fila">
+    <select id="g-filtro"><option value="esperando">Esperando respuesta</option><option value="enlace">Invitación enviada</option><option value="compro">Compraron / apoyaron</option></select>
+    <input type="text" id="g-buscar" placeholder="Buscar…" style="flex:1;min-width:160px">
+  </div>
+  <div class="card" id="g-lista"></div>
+</section>
+
+<!-- 5. AJUSTES -->
+<section class="panel" id="p-ajustes">
+  <div class="card">
+    <h3 style="margin-top:0">Saludos (primer mensaje)</h3>
+    <p class="ayuda">Uno por línea. <b>{nombre}</b> se cambia por el nombre de cada persona y <b>{yo}</b> por su nombre. Se van turnando para que no todos reciban el mismo texto.</p>
+    <label class="sub">Tuteando</label><textarea id="a-tu" rows="6"></textarea>
+    <label class="sub">De usted</label><textarea id="a-usted" rows="6"></textarea>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Segundo mensaje (la invitación a la rifa)</h3>
+    <p class="ayuda"><b>{enlace}</b> se cambia por la dirección de la página de la campaña.</p>
+    <label class="sub">Tuteando</label><textarea id="a-seg-tu" rows="5"></textarea>
+    <label class="sub">De usted</label><textarea id="a-seg-usted" rows="5"></textarea>
+  </div>
+  <div class="card fila">
+    <label>Límite diario <input type="number" id="a-limite" min="5" max="200" style="width:80px"></label>
+    <label>Pausa entre saludos (segundos) <input type="number" id="a-pausa" min="0" max="300" style="width:80px"></label>
+    <label>Abrir con <select id="a-abrir"><option value="web">WhatsApp Web (navegador)</option><option value="app">App de WhatsApp en el PC</option><option value="movil">Celular</option></select></label>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Respaldo</h3>
+    <p class="ayuda" id="a-ultimo"></p>
+    <div class="fila">
+      <button class="btn azul" id="a-respaldo">Descargar respaldo</button>
+      <label class="btn">Cargar respaldo <input type="file" id="a-cargar" accept=".json" class="oculto"></label>
+      <button class="btn" id="a-excel">Exportar a Excel (CSV)</button>
+      <button class="btn rojo" id="a-borrar">Borrar todo el avance</button>
+      <button class="btn" id="a-contactos">Cambiar archivo de contactos</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<script src="datos.js?v=20261204"></script>
+<script>
+// ---------- Importar contactos (CSV de Google Contacts u otro CSV con nombre y celular) ----------
+// Todo se procesa en este navegador: los contactos NUNCA se suben a internet.
+function leerCSV(texto) {
+  const filas = []; let fila = [], campo = '', comillas = false;
+  texto = texto.replace(/^﻿/, '');
+  const sep = (texto.split('\n')[0].split(';').length > texto.split('\n')[0].split(',').length) ? ';' : ',';
+  for (let i = 0; i < texto.length; i++) {
+    const ch = texto[i];
+    if (comillas) {
+      if (ch === '"') { if (texto[i + 1] === '"') { campo += '"'; i++; } else comillas = false; }
+      else campo += ch;
+    } else if (ch === '"') comillas = true;
+    else if (ch === sep) { fila.push(campo); campo = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && texto[i + 1] === '\n') i++; fila.push(campo); filas.push(fila); fila = []; campo = ''; }
+    else campo += ch;
+  }
+  if (campo || fila.length) { fila.push(campo); filas.push(fila); }
+  const cab = (filas.shift() || []).map((s) => s.trim());
+  return filas.filter((f) => f.some((x) => x.trim())).map((f) => Object.fromEntries(cab.map((c, i) => [c, f[i] || ''])));
+}
+function normalizarNumero(p, pais) {
+  const s = String(p || '').trim(); let d = s.replace(/\D/g, '');
+  if (!d) return null;
+  if (s.startsWith('+')) { /* ya trae indicativo */ }
+  else if (d.startsWith('00')) d = d.slice(2);
+  else if (d.length === 10 && d.startsWith('3')) d = pais + d;
+  else return null;
+  if (d.startsWith('57')) return d.length === 12 && d[2] === '3' ? d : null;
+  if (d.startsWith('580')) d = '58' + d.slice(3);
+  return d.length >= 10 && d.length <= 15 ? d : null;
+}
+const PREFIJOS = /^(dr\.?|dra\.?|doc\.?|doctor|doctora|sta\.?|sr\.?|sra\.?|srta\.?|don|doña|ing\.?|ingeniero|ingeniera|profe|profesor|profesora|lic\.?|señora|señor|tío|tía|tio|tia|primo|prima|padre|madre|abogado|abogada)\s+/i;
+const FORMALES = /^\W*(dr|dra|doc|doctor|doctora|don|doña|ing|ingeniero|ingeniera|profesor|profesora|sr|sra|lic|padre|abogado|abogada)\b/i;
+const SIN_NOMBRE = new Set(['hijo', 'hija', 'admin', 'alarma', 'financiera', 'cliente', 'mamá', 'papá', 'esposa', 'esposo', 'novia', 'novio', 'vecino', 'vecina', 'señor', 'señora', 'taxi', 'tienda', 'ferretería', 'inmobiliaria', 'veterinaria', 'informativo', 'artículo', 'diplomado', 'proceso']);
+function sinEmoji(s) { return Array.from(s).filter((ch) => /[\p{L}\p{N}\p{P}\p{Zs}]/u.test(ch)).join('').trim(); }
+function importarContactos(texto) {
+  const filas = leerCSV(texto); const out = {};
+  const col = (f, ...nombres) => { for (const n of nombres) if (f[n] !== undefined && String(f[n]).trim()) return String(f[n]).trim(); return ''; };
+  for (const f of filas) {
+    let full = [col(f, 'Name Prefix'), col(f, 'First Name', 'Nombre', 'Name', 'nombre'), col(f, 'Middle Name'), col(f, 'Last Name', 'Apellido', 'Apellidos')].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+    if (!full) full = col(f, 'Organization Name', 'Empresa');
+    const segs = full.split('_').map((s) => sinEmoji(s)).filter((s, i) => i === 0 || s);
+    const tags = segs.slice(1);
+    let base = segs[0] || ''; base = base.replace(PREFIJOS, '').replace(PREFIJOS, '');
+    let w = (base.split(' ')[0] || '').replace(/^[.,'-]+|[.,'-]+$/g, '');
+    const nombre = (!w || SIN_NOMBRE.has(w.toLowerCase()) || /\d/.test(w) || w.length < 2) ? '' : (w === w.toUpperCase() || w === w.toLowerCase() ? w[0].toUpperCase() + w.slice(1).toLowerCase() : w);
+    const notas = [col(f, 'Organization Name'), col(f, 'Notes', 'Notas').replace(/^null$/, '')].filter(Boolean).join(' · ').slice(0, 120);
+    const estrella = /starred/.test(col(f, 'Labels', 'Group Membership'));
+    const tels = [];
+    Object.keys(f).forEach((k) => { if (/^(Phone \d+ - Value|Celular|Teléfono|Telefono|Phone|Mobile Phone|Móvil)$/i.test(k) && f[k]) tels.push(...String(f[k]).split(':::')); });
+    for (const t of tels) {
+      const id = normalizarNumero(t, DATOS.indicativo || '57'); if (!id) continue;
+      if (out[id]) { const c = out[id]; if (full && !c.f.split(' / ').includes(full)) c.f += ' / ' + full; tags.forEach((x) => { if (!c.t.includes(x)) c.t.push(x); }); c.e = c.e || estrella; if (!c.m && nombre) c.m = nombre; continue; }
+      out[id] = { id, f: full || '(sin nombre)', m: nombre, t: tags.slice(), o: notas, e: estrella, v: true, p: t.trim() };
+      if (FORMALES.test(full)) out[id].u = 1;
+    }
+  }
+  const quita = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  return Object.values(out).sort((a, b) => (a.f === '(sin nombre)') - (b.f === '(sin nombre)') || !/^\p{L}/u.test(a.f) - !/^\p{L}/u.test(b.f) || quita(a.f).localeCompare(quita(b.f)));
+}
+
+</script>
+<script>
+const YO = (() => { try { return localStorage.getItem('rifaQuien') || ''; } catch (e) { return ''; } })();
+const FIRMA = (DATOS.firmas && DATOS.firmas[YO]) || YO || 'el equipo';
+const ENLACE = location.origin + location.pathname.replace(/difusion\.html$/, '');
+const CLAVE_C = 'difusionContactos_v1_' + (YO || 'yo');
+let CONTACTOS = [];
+try { CONTACTOS = JSON.parse(localStorage.getItem(CLAVE_C) || '[]'); } catch (e) {}
+document.getElementById('yo-nom').textContent = YO || '¿quién?';
+if (!CONTACTOS.length) { document.getElementById('importar').classList.remove('oculto'); document.getElementById('tabs').classList.add('oculto'); document.querySelectorAll('.panel').forEach((p) => p.classList.add('oculto')); }
+document.getElementById('i-csv').addEventListener('change', async (ev) => {
+  const f = ev.target.files[0]; if (!f) return;
+  try {
+    const lista = importarContactos(await f.text());
+    if (!lista.length) throw new Error('sin contactos');
+    localStorage.setItem(CLAVE_C, JSON.stringify(lista));
+    alert(lista.length + ' contactos con WhatsApp cargados.'); location.reload();
+  } catch (e) { document.getElementById('i-info').textContent = 'No pude leer contactos con celular en ese archivo. Verifique que sea el CSV exportado de Google Contacts.'; }
+});
+const GRUPOS = [['fam','Familia'],['ami','Amigos'],['fes','Festival y cultura'],['tra','Trabajo y colegas'],['est','Estudiantes y clases'],['con','Conocidos']];
+const NGRUPO = Object.fromEntries(GRUPOS);
+const SUGERIDOS = ['rappi','marketplace','taxi','indriver','interrapid','superprof','cupid','badoo','tinder','parejas','promo','facebook','cliente','tienda','droguer','ferreter','inmobiliaria','veterinaria','financiera','banco','medimas','citas','domicilio','alarma','egg','network'];
+const CFG0 = {
+  tu: ['Hola {nombre}, ¿cómo estás? Te saluda {yo}. Hace rato no hablábamos, ¿cómo va todo?',
+       '¡Hola {nombre}! Qué gusto saludarte. Soy {yo}. ¿Cómo has estado?',
+       'Buenas, {nombre}. Aquí {yo}, pasando a saludarte. ¿Cómo está la familia?',
+       'Hola {nombre}, un saludo grande de {yo}. Espero que estés muy bien. ¿Qué tal todo por allá?',
+       '¡Qué más, {nombre}! Soy {yo}. Me acordé de ti y quise saludarte. ¿Cómo te ha ido?'],
+  usted: ['Hola {nombre}, ¿cómo está? Un saludo de {yo}. Hace rato no hablábamos, ¿cómo va todo?',
+       'Buenas, {nombre}. Soy {yo} y quería saludarle. ¿Cómo ha estado?',
+       '¡Hola {nombre}! Qué gusto saludarle. Habla {yo}. ¿Cómo está la familia?',
+       'Hola, {nombre}. Un cordial saludo de {yo}. Espero que esté muy bien. ¿Cómo le ha ido?',
+       'Hola {nombre}, le escribe {yo}. Me acordé de usted y quise saludarle. ¿Cómo ha estado?'],
+  segTu: '¡Qué bueno saber de ti! Te cuento en qué ando: con la Corporación Artística y Cultural Brilla y Canta organizamos el Festival de la Canción Brilla & Canta, que les da un escenario a niños y jóvenes cantantes de la región. Ahora tenemos una rifa de $3.000.000 en efectivo para seguir apoyándolos (boleta de $20.000, juega el 19 de diciembre con la Lotería de Boyacá). Aquí está nuestra historia y puedes escoger tu número: {enlace}\nSi puedes apoyarnos con una boleta o compartiéndolo, te lo agradezco mucho.',
+  segUsted: '¡Qué bueno saber de usted! Le cuento en qué ando: con la Corporación Artística y Cultural Brilla y Canta organizamos el Festival de la Canción Brilla & Canta, que les da un escenario a niños y jóvenes cantantes de la región. Ahora tenemos una rifa de $3.000.000 en efectivo para seguir apoyándolos (boleta de $20.000, juega el 19 de diciembre con la Lotería de Boyacá). Aquí está nuestra historia y puede escoger su número: {enlace}\nSi puede apoyarnos con una boleta o compartiéndolo, se lo agradezco mucho.',
+  limite: 40, pausa: 25, abrir: /Android|iPhone|iPad/i.test(navigator.userAgent) ? 'movil' : 'web', rot: 0, respaldo: 0
+};
+const CLAVE = 'difusionAvance_v1_' + (YO || 'yo');
+let E = {}, CFG = {...CFG0};
+let guardaOK = true;
+try { const s = JSON.parse(localStorage.getItem(CLAVE) || 'null'); if (s) { E = s.e || {}; CFG = {...CFG0, ...(s.c || {})}; } localStorage.setItem(CLAVE + '_t', '1'); }
+catch (e) { guardaOK = false; }
+if (!guardaOK) document.getElementById('aviso-storage').classList.remove('oculto');
+function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify({ e: E, c: CFG })); } catch (e) { document.getElementById('aviso-storage').classList.remove('oculto'); } pintarStats(); }
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const sinAcento = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+CONTACTOS.forEach((c) => { c.b = sinAcento(c.f + ' ' + c.t.join(' ') + ' ' + c.o + ' ' + c.id); });
+const est = (c) => E[c.id] || (E[c.id] = {});
+const limpio = (c) => { const x = E[c.id]; if (x && !Object.keys(x).length) delete E[c.id]; };
+const nombreDe = (c) => (E[c.id] && E[c.id].n !== undefined ? E[c.id].n : c.m);
+const usaUsted = (c) => (E[c.id] && E[c.id].u !== undefined ? E[c.id].u : !!c.u);
+const decision = (c) => (E[c.id] && E[c.id].d) || (c.v ? 'pend' : 'inv');
+const hoyIni = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const numBonito = (c) => c.v ? '+' + c.id.slice(0, 2) + ' ' + c.id.slice(2) : c.p;
+
+function pintarStats() {
+  let si = 0, no = 0, sal = 0, resp = 0, enl = 0, comp = 0, hoy = 0; const h = hoyIni();
+  for (const id in E) { const x = E[id]; if (x.d === 'si') si++; if (x.d === 'no') no++; if (x.s1) { sal++; if (x.s1 >= h) hoy++; } if (x.r) resp++; if (x.s2) enl++; if (x.c) comp++; }
+  const val = CONTACTOS.filter((c) => c.v).length;
+  $('#stats').innerHTML = `<span>Contactos <b>${val}</b></span><span>Sin revisar <b>${val - si - no}</b></span><span class="p-si">Sí <b>${si}</b></span><span class="p-no">No <b>${no}</b></span><span>Saludados <b>${sal}</b> (hoy ${hoy})</span><span>Respondieron <b>${resp}</b></span><span>Invitación enviada <b>${enl}</b></span><span class="p-oro">Apoyaron <b>${comp}</b></span>`;
+}
+
+// ---------- Pestañas ----------
+let pestaña = 'revisar';
+$('#tabs').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (!b) return; pestaña = b.dataset.t;
+  document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('on', p.id === 'p-' + pestaña));
+  ({ revisar: pintarRevisar, lista: pintarLista, saludar: pintarSaludar, seguir: pintarSeguir, ajustes: pintarAjustes })[pestaña]();
+});
+
+// ---------- 1. Revisar ----------
+let cola = [], pos = 0, historial = [];
+function armarCola() { const f = $('#r-fav').checked, q = sinAcento($('#r-buscar').value.trim());
+  cola = CONTACTOS.filter((c) => c.v && decision(c) === 'pend' && (!f || c.e) && (!q || c.b.includes(q))).sort((a, b) => b.e - a.e); pos = 0; }
+function pintarRevisar() {
+  if (!cola.length || pos >= cola.length) armarCola();
+  while (pos < cola.length && decision(cola[pos]) !== 'pend') pos++;
+  $('#r-quedan').textContent = `Quedan ${Math.max(cola.length - pos, 0)} por revisar en esta selección`;
+  const c = cola[pos];
+  if (!c) { $('#r-tarjeta').innerHTML = '<p style="margin:0">¡Listo! No quedan contactos por revisar en esta selección.</p>'; return; }
+  $('#r-tarjeta').innerHTML = `
+    <div class="fila" style="justify-content:space-between"><p class="rev-nombre">${c.e ? '★ ' : ''}${esc(c.f)}</p><span class="rev-num">${esc(numBonito(c))}</span></div>
+    <div>${c.t.map((t) => `<span class="chip">${esc(t)}</span>`).join('')}</div>
+    ${c.o ? `<div class="sub" style="margin-top:6px">${esc(c.o)}</div>` : ''}
+    <div class="fila" style="margin-top:12px"><label class="sub">Nombre para saludar</label><input type="text" id="r-nombre" value="${esc(nombreDe(c))}" style="width:160px">
+      <label><input type="checkbox" id="r-usted" ${usaUsted(c) ? 'checked' : ''}> Tratar de usted</label></div>
+    <div class="grupos">${GRUPOS.map(([k, n], i) => `<button class="btn" data-g="${k}"><kbd>${i + 1}</kbd>Sí · ${n}</button>`).join('')}
+      <button class="btn rojo" data-g="no"><kbd>N</kbd>No le escribo</button>
+      <button class="btn" data-g="saltar"><kbd>→</kbd>Decidir después</button></div>
+    <div class="teclas">Atajos: <kbd>1</kbd>…<kbd>6</kbd> grupo · <kbd>N</kbd> no · <kbd>→</kbd> saltar · <kbd>←</kbd> deshacer el anterior</div>`;
+}
+function decidir(g) { const c = cola[pos]; if (!c) return;
+  if (g === 'saltar') { pos++; pintarRevisar(); return; }
+  const x = est(c); const nom = $('#r-nombre').value.trim(); if (nom !== c.m) x.n = nom; else delete x.n;
+  const u = $('#r-usted').checked; if (u !== !!c.u) x.u = u; else delete x.u;
+  if (g === 'no') { x.d = 'no'; delete x.g; } else { x.d = 'si'; x.g = g; }
+  historial.push(c.id); guardar(); pos++; pintarRevisar(); }
+$('#r-tarjeta').addEventListener('click', (ev) => { const b = ev.target.closest('[data-g]'); if (b) decidir(b.dataset.g); });
+document.addEventListener('keydown', (ev) => {
+  if (pestaña !== 'revisar' || ev.target.matches('input[type=text],textarea,select')) return;
+  if (/^[1-6]$/.test(ev.key)) decidir(GRUPOS[+ev.key - 1][0]);
+  else if (ev.key === 'n' || ev.key === 'N') decidir('no');
+  else if (ev.key === 'ArrowRight') decidir('saltar');
+  else if (ev.key === 'ArrowLeft' && historial.length) { const id = historial.pop(); const x = E[id]; if (x) { delete x.d; delete x.g; limpio({ id }); } guardar();
+    const i = cola.findIndex((c) => c.id === id); if (i >= 0) pos = i; pintarRevisar(); }
+});
+$('#r-fav').addEventListener('change', () => { armarCola(); pintarRevisar(); });
+$('#r-buscar').addEventListener('input', () => { armarCola(); pintarRevisar(); });
+
+// ---------- 2. Lista ----------
+let filtrados = [], mostrados = 0, sugeridos = false;
+const opcionesGrupo = GRUPOS.map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
+$('#l-grupo').innerHTML += opcionesGrupo; $('#l-masivo-grupo').innerHTML = opcionesGrupo;
+(function chips() { const cnt = {}; CONTACTOS.forEach((c) => c.t.forEach((t) => { const k = t.trim(); if (k.length > 1 && !/^\d+$/.test(k)) cnt[k] = (cnt[k] || 0) + 1; }));
+  $('#l-chips').innerHTML = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 45).map(([t, n]) => `<button class="chip" data-q="${esc(t)}">${esc(t)} ${n}</button>`).join(''); })();
+$('#l-chips').addEventListener('click', (ev) => { const b = ev.target.closest('[data-q]'); if (!b) return; sugeridos = false; $('#l-buscar').value = b.dataset.q; pintarLista(); });
+$('#l-sugeridos').addEventListener('click', () => { sugeridos = true; $('#l-buscar').value = ''; pintarLista(); });
+['#l-buscar', '#l-estado', '#l-grupo', '#l-fav'].forEach((s) => $(s).addEventListener(s === '#l-buscar' ? 'input' : 'change', () => { if (s === '#l-buscar') sugeridos = false; pintarLista(); }));
+function filtrar() { const q = sinAcento($('#l-buscar').value.trim()), e = $('#l-estado').value, g = $('#l-grupo').value, f = $('#l-fav').checked;
+  return CONTACTOS.filter((c) => (!q || c.b.includes(q)) && (!e || decision(c) === e) && (!g || (E[c.id] && E[c.id].g === g)) && (!f || c.e)
+    && (!sugeridos || SUGERIDOS.some((s) => c.b.includes(s)))); }
+function filaLista(c) { const d = decision(c), x = E[c.id] || {};
+  const pill = { si: `<span class="pill p-si">Sí · ${NGRUPO[x.g] || ''}</span>`, no: '<span class="pill p-no">No</span>', pend: '<span class="pill p-pend">Sin revisar</span>', inv: '<span class="pill p-pend">Número incompleto</span>' }[d];
+  return `<tr data-id="${esc(c.id)}"><td>${c.e ? '★ ' : ''}<b>${esc(c.f)}</b><div class="sub">${esc(numBonito(c))} ${c.t.map((t) => `· ${esc(t)}`).join(' ')}</div></td>
+    <td>${pill}<div class="fila" style="margin-top:4px;gap:4px">${c.v ? `<select data-acc="g"><option value="">Sí, grupo…</option>${opcionesGrupo}</select><button class="btn peq rojo" data-acc="no">No</button>` : ''}</div></td>
+    <td><input type="text" data-acc="n" value="${esc(nombreDe(c))}"></td></tr>`; }
+function pintarLista(mas) { if (!mas) { filtrados = filtrar(); mostrados = 0; $('#l-tabla').innerHTML = ''; }
+  const trozo = filtrados.slice(mostrados, mostrados + 100); mostrados += trozo.length;
+  $('#l-tabla').insertAdjacentHTML('beforeend', trozo.map(filaLista).join(''));
+  $('#l-cuenta').textContent = `${filtrados.length} contactos` + (sugeridos ? ' (sugeridos para descartar)' : '');
+  $('#l-mas').classList.toggle('oculto', mostrados >= filtrados.length); }
+$('#l-mas').addEventListener('click', () => pintarLista(true));
+const porId = Object.fromEntries(CONTACTOS.map((c) => [c.id, c]));
+function refila(tr) { const c = porId[tr.dataset.id]; const n = document.createElement('tbody'); n.innerHTML = filaLista(c); tr.replaceWith(n.firstElementChild); }
+$('#l-tabla').addEventListener('change', (ev) => { const tr = ev.target.closest('tr'); if (!tr) return; const c = porId[tr.dataset.id], x = est(c);
+  if (ev.target.dataset.acc === 'g' && ev.target.value) { x.d = 'si'; x.g = ev.target.value; }
+  if (ev.target.dataset.acc === 'n') { const v = ev.target.value.trim(); if (v !== c.m) x.n = v; else delete x.n; limpio(c); guardar(); return; }
+  guardar(); refila(tr); });
+$('#l-tabla').addEventListener('click', (ev) => { const b = ev.target.closest('[data-acc=no]'); if (!b) return; const tr = b.closest('tr'); const x = est(porId[tr.dataset.id]); x.d = 'no'; delete x.g; guardar(); refila(tr); });
+function masivo(fn, texto) { const lista = filtrados.filter((c) => c.v); if (!lista.length) return;
+  if (!confirm(`${texto} a ${lista.length} contactos. ¿Seguro?`)) return; lista.forEach((c) => { fn(est(c)); limpio(c); }); guardar(); pintarLista(); }
+$('#l-masivo-no').addEventListener('click', () => masivo((x) => { x.d = 'no'; delete x.g; }, 'Marcar «No»'));
+$('#l-masivo-si').addEventListener('click', () => { const g = $('#l-masivo-grupo').value; masivo((x) => { x.d = 'si'; x.g = g; }, `Marcar «Sí · ${NGRUPO[g]}»`); });
+$('#l-masivo-pend').addEventListener('click', () => masivo((x) => { delete x.d; delete x.g; }, 'Volver a «Sin revisar»'));
+
+// ---------- Mensajes ----------
+function rellenar(t, nombre) { let s = t.replace(/\{yo\}/g, FIRMA).replace(/\{enlace\}/g, ENLACE).replace(/\{nombre\}/g, nombre || '');
+  if (!nombre) s = s.replace(/\s+,/g, ',').replace(/,\s*\./g, '.').replace(/(Hola|Buenas|Qué más|Hola,)\s*,/gi, '$1,').replace(/¡(\w[^!]*?)\s+!/g, '¡$1!').replace(/\s{2,}/g, ' ').replace(/,\s*\?/g, '?').replace(/,!/g, '!').replace(/\s+([!?.,])/g, '$1');
+  return s.trim(); }
+function saludoPara(c, i) { const lista = (usaUsted(c) ? CFG.usted : CFG.tu).filter((t) => t.trim()); return rellenar(lista[i % lista.length] || '', nombreDe(c)); }
+function abrirWA(num, texto) { const t = encodeURIComponent(texto);
+  const url = CFG.abrir === 'app' ? `whatsapp://send?phone=${num}&text=${t}` : CFG.abrir === 'movil' ? `https://wa.me/${num}?text=${t}` : `https://web.whatsapp.com/send?phone=${num}&text=${t}`;
+  if (CFG.abrir === 'app') location.href = url; else window.open(url, 'whatsapp'); }
+
+// ---------- 3. Saludar ----------
+let esperaHasta = 0, reloj = null;
+const ORDEN = Object.fromEntries(GRUPOS.map(([k], i) => [k, i]));
+function pintarSaludar() {
+  const h = hoyIni(); const hoy = Object.values(E).filter((x) => x.s1 >= h).length;
+  $('#s-hoy').textContent = `Hoy: ${hoy} de ${CFG.limite} saludos`;
+  $('#s-alerta').innerHTML = hoy >= CFG.limite ? '<div class="alerta">Ya llegó al límite de hoy. Mejor siga mañana: así WhatsApp lo ve como conversación normal.</div>' : '';
+  const pend = CONTACTOS.filter((c) => E[c.id] && E[c.id].d === 'si' && !E[c.id].s1).sort((a, b) => (ORDEN[E[a.id].g] - ORDEN[E[b.id].g]) || (b.e - a.e));
+  if (!pend.length) { $('#s-lista').innerHTML = '<p style="margin:0">No hay contactos pendientes por saludar. Marque algunos con «Sí» en la pestaña 1.</p>'; return; }
+  $('#s-lista').innerHTML = `<p class="sub" style="margin-top:0">${pend.length} por saludar. Se muestran los primeros 15.</p>` + pend.slice(0, 15).map((c, i) => `
+    <div class="item" data-id="${esc(c.id)}"><div class="fila" style="justify-content:space-between"><div><b>${esc(c.f)}</b> <span class="pill p-si">${NGRUPO[E[c.id].g]}</span><div class="sub">${esc(numBonito(c))}</div></div>
+      <div class="fila"><button class="btn peq rojo" data-acc="omitir">Ya no</button><button class="btn verde" data-acc="saludar">Saludar ↗</button></div></div>
+      <div class="msg">${esc(saludoPara(c, CFG.rot + i))}</div></div>`).join('');
+  bloquear();
+}
+function bloquear() { const resta = Math.ceil((esperaHasta - Date.now()) / 1000);
+  document.querySelectorAll('#s-lista [data-acc=saludar]').forEach((b) => { b.disabled = resta > 0; });
+  $('#s-pausa').textContent = resta > 0 ? `Siguiente saludo en ${resta} s…` : '';
+  clearTimeout(reloj); if (resta > 0) reloj = setTimeout(bloquear, 1000); }
+$('#s-lista').addEventListener('click', (ev) => { const b = ev.target.closest('[data-acc]'); if (!b || b.disabled) return; const it = b.closest('.item'); const c = porId[it.dataset.id];
+  if (b.dataset.acc === 'omitir') { const x = est(c); x.d = 'no'; delete x.g; guardar(); pintarSaludar(); return; }
+  const texto = it.querySelector('.msg').textContent; abrirWA(c.id, texto);
+  const x = est(c); x.s1 = Date.now(); x.v1 = texto; CFG.rot++; esperaHasta = Date.now() + CFG.pausa * 1000; guardar(); pintarSaludar(); });
+
+// ---------- 4. Seguimiento ----------
+function hace(ts) { const d = Math.floor((Date.now() - ts) / 86400000); return d <= 0 ? 'hoy' : d === 1 ? 'ayer' : `hace ${d} días`; }
+function pintarSeguir() { const f = $('#g-filtro').value, q = sinAcento($('#g-buscar').value.trim());
+  const lista = CONTACTOS.filter((c) => { const x = E[c.id]; if (!x || !x.s1) return false; if (q && !c.b.includes(q)) return false;
+    return f === 'esperando' ? !x.s2 : f === 'enlace' ? x.s2 && !x.c : x.c; }).sort((a, b) => E[b.id].s1 - E[a.id].s1);
+  if (!lista.length) { $('#g-lista').innerHTML = '<p style="margin:0">Nada por aquí todavía.</p>'; return; }
+  $('#g-lista').innerHTML = lista.slice(0, 200).map((c) => { const x = E[c.id];
+    return `<div class="item" data-id="${esc(c.id)}"><div class="fila" style="justify-content:space-between"><div><b>${esc(c.f)}</b>
+      <div class="sub">Saludado ${hace(x.s1)}${x.r ? ' · respondió' : ''}${x.s2 ? ' · invitación enviada ' + hace(x.s2) : ''}</div></div>
+      <div class="fila">${!x.s2 ? `<button class="btn peq" data-acc="chat">Abrir chat</button><button class="btn verde" data-acc="enlace">Respondió → Enviar invitación ↗</button>` : ''}
+      ${x.s2 && !x.c ? `<button class="btn peq" data-acc="chat">Abrir chat</button><button class="btn peq" data-acc="vender">Apartó → registrar en el panel</button><button class="btn peq" data-acc="compro">Compró o apoyó ✓</button>` : ''}
+      ${x.c ? `<span class="pill p-oro">Apoyó ✓</span><button class="btn peq" data-acc="nocompro">Deshacer</button>` : ''}</div></div></div>`; }).join(''); }
+$('#g-filtro').addEventListener('change', pintarSeguir); $('#g-buscar').addEventListener('input', pintarSeguir);
+$('#g-lista').addEventListener('click', (ev) => { const b = ev.target.closest('[data-acc]'); if (!b) return; const c = porId[b.closest('.item').dataset.id], x = est(c);
+  if (b.dataset.acc === 'chat') { abrirWA(c.id, ''); return; }
+  if (b.dataset.acc === 'enlace') { abrirWA(c.id, rellenar(usaUsted(c) ? CFG.segUsted : CFG.segTu, nombreDe(c))); x.r = x.r || Date.now(); x.s2 = Date.now(); }
+  if (b.dataset.acc === 'vender') { try { localStorage.setItem('rifaVentaPendiente', JSON.stringify({ nombre: c.f.split(' / ')[0].split('_')[0].trim(), cel: c.id.startsWith('57') ? c.id.slice(2) : '+' + c.id })); } catch (e) {} x.c = Date.now(); guardar(); window.open('admin.html#vender', 'panel'); pintarSeguir(); return; }
+  if (b.dataset.acc === 'compro') x.c = Date.now();
+  if (b.dataset.acc === 'nocompro') delete x.c;
+  guardar(); pintarSeguir(); });
+
+// ---------- 5. Ajustes ----------
+function pintarAjustes() { $('#a-tu').value = CFG.tu.join('\n'); $('#a-usted').value = CFG.usted.join('\n'); $('#a-seg-tu').value = CFG.segTu; $('#a-seg-usted').value = CFG.segUsted;
+  $('#a-limite').value = CFG.limite; $('#a-pausa').value = CFG.pausa; $('#a-abrir').value = CFG.abrir;
+  $('#a-ultimo').textContent = CFG.respaldo ? `Último respaldo: ${new Date(CFG.respaldo).toLocaleString('es-CO')}. Descárguelo cada cierto tiempo: si borra los datos del navegador, con el respaldo recupera todo.` : 'Aún no ha descargado ningún respaldo. Hágalo de vez en cuando: si se borran los datos del navegador, con el respaldo recupera todo.'; }
+$('#p-ajustes').addEventListener('change', (ev) => { const t = ev.target;
+  if (t.id === 'a-tu') CFG.tu = t.value.split('\n').filter((s) => s.trim());
+  if (t.id === 'a-usted') CFG.usted = t.value.split('\n').filter((s) => s.trim());
+  if (t.id === 'a-seg-tu') CFG.segTu = t.value; if (t.id === 'a-seg-usted') CFG.segUsted = t.value;
+  if (t.id === 'a-limite') CFG.limite = Math.max(5, +t.value || 40); if (t.id === 'a-pausa') CFG.pausa = Math.max(0, +t.value || 0);
+  if (t.id === 'a-abrir') CFG.abrir = t.value; guardar(); });
+function bajar(nombre, contenido, tipo) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([contenido], { type: tipo })); a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); }
+const fecha = () => new Date().toISOString().slice(0, 10);
+$('#a-respaldo').addEventListener('click', () => { CFG.respaldo = Date.now(); guardar(); bajar(`respaldo_saludos_${fecha()}.json`, JSON.stringify({ e: E, c: CFG }), 'application/json'); pintarAjustes(); });
+$('#a-cargar').addEventListener('change', async (ev) => { const f = ev.target.files[0]; if (!f) return;
+  try { const s = JSON.parse(await f.text()); if (!s.e) throw 0; if (!confirm('Esto reemplaza el avance actual por el del respaldo. ¿Seguro?')) return; E = s.e; CFG = { ...CFG0, ...(s.c || {}) }; guardar(); alert('Respaldo cargado.'); pintarAjustes(); }
+  catch (e) { alert('Ese archivo no es un respaldo válido.'); } ev.target.value = ''; });
+$('#a-excel').addEventListener('click', () => { const f = (ts) => ts ? new Date(ts).toLocaleString('es-CO') : '';
+  const filas = [['Nombre', 'Celular', 'Etiquetas', 'Decisión', 'Grupo', 'Nombre para saludar', 'Saludado', 'Invitación enviada', 'Apoyó']];
+  CONTACTOS.forEach((c) => { const x = E[c.id] || {}; filas.push([c.f, numBonito(c), c.t.join(' / '), { si: 'Sí', no: 'No', pend: 'Sin revisar', inv: 'Número incompleto' }[decision(c)], NGRUPO[x.g] || '', nombreDe(c), f(x.s1), f(x.s2), x.c ? 'Sí' : '']); });
+  bajar(`saludos_whatsapp_${fecha()}.csv`, '﻿' + filas.map((r) => r.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(';')).join('\r\n'), 'text/csv'); });
+$('#a-borrar').addEventListener('click', () => { if (!confirm('Se borran todas las decisiones y registros de saludos de este navegador. ¿Seguro?')) return; if (!confirm('Última confirmación: ¿borrar todo?')) return; E = {}; CFG = { ...CFG0 }; guardar(); armarCola(); pintarRevisar(); });
+
+document.getElementById('a-contactos').addEventListener('click', () => { if (confirm('¿Cargar otro archivo de contactos? Lo que ya decidió (sí/no, saludados) se conserva para los números que sigan en el archivo.')) { try { localStorage.removeItem(CLAVE_C); } catch (e) {} location.reload(); } });
+pintarStats(); pintarRevisar();
+</script>
+</body>
+</html>
