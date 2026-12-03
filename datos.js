@@ -5,7 +5,7 @@ window.DATOS = {
   whatsapp: '573044854292',
   // Llave Bre-B para pagos y donaciones
   llaveDonaciones: '@PLATA3044854292',
-  titularLlave: 'Víctor Manuel Patiño Cañas, tesorero de la Corporación Brilla & Canta',
+  titularLlave: 'Víctor Manuel Patiño Cañas, tesorero de la Corporación Artística y Cultural Brilla y Canta',
   // Fotos del equipo (sección «Quiénes estamos detrás»)
   fotosEquipo: { pedro: 'pedro.jpg', victor: 'victor.jpg' },
   // Enlaces de redes (los vacíos no se muestran)
