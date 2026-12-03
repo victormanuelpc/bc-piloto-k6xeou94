@@ -255,6 +255,11 @@ footer b{color:#dfe6ff}
         <div class="chips"><span class="chip">1 · Audiciones</span><span class="chip">2 · Eliminatorias</span><span class="chip">3 · Semifinales</span><span class="chip">4 · La Gran Final</span></div>
         <div class="chips"><span class="chip">📍 Eliminatorias: Ventura Plaza</span><span class="chip">📍 Semifinales: Jardín Plaza</span><span class="chip">📍 Gran Final: ASINORT</span></div>
         <div class="chips"><span class="chip">Pre-Infantil</span><span class="chip">Infantil</span><span class="chip">Juvenil</span><span class="chip">Sénior</span></div>
+        <div class="fotos-hito">
+          <img src="img/f2_995.jpg" alt="Público en una de las etapas del II Festival" loading="lazy">
+          <img src="img/f2_1005.jpg" alt="Jurado del II Festival" loading="lazy">
+          <img src="img/f2_1055.jpg" alt="Participante cantando en la noche" loading="lazy">
+        </div>
         <div class="reel">
           <a class="reel-portada" href="https://www.instagram.com/reel/DgYOF9KhEC6/" target="_blank" rel="noopener" aria-label="Ver el video de la Gran Final en Instagram">
             <img src="img/logo_grande.webp" alt="">
@@ -295,8 +300,11 @@ footer b{color:#dfe6ff}
 
 <section class="galeria" id="galeria"><div class="envoltura">
   <span class="etiqueta">Galería</span>
-  <h2>Momentos del I Festival</h2>
-  <p class="lead">Toca cualquier foto para verla en grande.</p>
+  <h2>Momentos del II Festival</h2>
+  <p class="lead">Audiciones, eliminatorias, semifinales y la Gran Final. Toca cualquier foto para verla en grande.</p>
+  <div class="mosaico" id="mosaico2"></div>
+  <h2 style="margin-top:56px">Momentos del I Festival</h2>
+  <p class="lead">Octubre de 2024, Unicentro Cúcuta.</p>
   <div class="mosaico" id="mosaico"></div>
 </div></section>
 
@@ -405,6 +413,7 @@ const $ = (s) => document.querySelector(s);
 const visor = $('#visor');
 visor.addEventListener('click', () => visor.classList.remove('abierto'));
 $('#mosaico').innerHTML = DATOS.galeria.map((f) => `<img src="img/${f}" alt="Foto del I Festival" loading="lazy">`).join('');
+$('#mosaico2').innerHTML = (DATOS.galeria2 || []).map((f) => `<img src="img/${f}" alt="Foto del II Festival" loading="lazy">`).join('');
 document.querySelectorAll('.mosaico img, .fotos-hito img').forEach((i) => i.addEventListener('click', () => { visor.querySelector('img').src = i.src; visor.classList.add('abierto'); }));
 
 // ---------- mis boletas (guardadas en este celular) ----------
