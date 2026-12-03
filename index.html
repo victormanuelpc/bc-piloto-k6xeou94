@@ -195,6 +195,8 @@ h2{font-size:clamp(1.7rem,4.5vw,2.5rem)}
 .llave code{font-size:1.15rem;font-weight:800;color:var(--azul);font-family:inherit}
 
 /* redes y pie */
+.btn-red{display:inline-block;padding:10px 18px;border-radius:999px;font-weight:800;text-decoration:none;color:#fff;background:#1877f2}
+.btn-red[data-red2=instagram]{background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af)}
 .redes{background:var(--noche);color:#fff;text-align:center}
 .redes .lead{color:#c9d6ff;margin:0 auto}
 .iconos{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:24px}
@@ -274,8 +276,8 @@ footer b{color:#dfe6ff}
       <div>
         <h3>II Festival de la Canción Brilla &amp; Canta</h3>
         <p>El segundo festival creció: más participantes, cuatro categorías y un recorrido de casi un año en cuatro etapas, desde las audiciones hasta <b>LA GRAN FINAL</b>, celebrada el 20 de noviembre en el auditorio de ASINORT, con el apoyo de la Gobernación de Norte de Santander y de la Secretaría de Cultura y Patrimonio de San José de Cúcuta. En cada etapa los talentos fueron evaluados con rigor, y tras un cuidadoso escrutinio se conocieron los ganadores de cada categoría.</p>
-        <div class="chips"><span class="chip">1 · Audiciones (2025)</span><span class="chip">2 · Eliminatorias (febrero 2026)</span><span class="chip">3 · Semifinales</span><span class="chip">4 · La Gran Final (20 de noviembre)</span></div>
-        <div class="chips"><span class="chip">📍 Audiciones: Casa Torre del Reloj y Quinta Teresa</span><span class="chip">📍 Eliminatorias: Ventura Plaza</span><span class="chip">📍 Semifinales: Jardín Plaza</span><span class="chip">📍 Gran Final: ASINORT</span></div>
+        <div class="chips"><span class="chip">1 · Audiciones (noviembre/2025)</span><span class="chip">2 · Eliminatorias (febrero/2026)</span><span class="chip">3 · Semifinales (mayo/2026)</span><span class="chip">4 · La Gran Final (20/noviembre/2026)</span></div>
+        <div class="chips"><span class="chip">📍 Audiciones: Casa Torre del Reloj y Quinta Teresa</span><span class="chip">📍 Eliminatorias: C.C. Ventura Plaza</span><span class="chip">📍 Semifinales: C.C. Jardín Plaza</span><span class="chip">📍 Gran Final: ASINORT</span></div>
         <div class="chips"><span class="chip">Pre-Infantil (5–8 años)</span><span class="chip">Infantil (9–12)</span><span class="chip">Juvenil (13–17)</span><span class="chip">Sénior (18–23)</span></div>
         <div class="fotos-hito">
           <img src="img/f2_995.jpg" alt="Público en una de las etapas del II Festival" loading="lazy">
@@ -335,6 +337,7 @@ footer b{color:#dfe6ff}
   <h2>El II Festival en video</h2>
   <p class="lead">Desde las audiciones hasta la Gran Final. Toca un video para verlo en Instagram o Facebook; desliza cada fila para ver más.</p>
   <div id="lista-videos"></div>
+  <p class="mas-redes" style="text-align:center;margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn-red" data-red2="facebook">Ver más en Facebook</a><a class="btn-red" data-red2="instagram">Ver más en Instagram</a></p>
 </div></section>
 
 <section class="rifa" id="rifa"><div class="envoltura">
@@ -414,7 +417,7 @@ footer b{color:#dfe6ff}
   </form>
 </div>
 
-<script src="datos.js?v=20261204"></script>
+<script src="datos.js?v=20261204b"></script>
 <script type="module">
 import { leer, actualizar, aleatorio, local, TS } from './js/rest.js';
 import { p3, par } from './js/boleta.js';
@@ -564,6 +567,7 @@ const escV = (t) => String(t || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '
 $('#lista-videos').innerHTML = (DATOS.videos || []).map((g) => `<div class="grupo-v"><h3>${escV(g.titulo)}</h3><div class="fila-v">${g.items.map((v) => `<a class="tv ${g.clase}" href="${escV(v.url)}" target="_blank" rel="noopener"><span class="pl">▶</span><b>${escV(v.t)}</b>${v.s ? `<small>${escV(v.s)}</small>` : ''}</a>`).join('')}</div></div>`).join('');
 
 // ---------- redes ----------
+document.querySelectorAll('[data-red2]').forEach((a) => { const u = DATOS.redes[a.dataset.red2]; if (u) { a.href = u; a.target = '_blank'; a.rel = 'noopener'; } else a.remove(); });
 document.querySelectorAll('[data-red]').forEach((a) => { const u = DATOS.redes[a.dataset.red]; if (u) { a.href = u; a.target = '_blank'; a.rel = 'noopener'; } else a.remove(); });
 if (!document.querySelector('[data-red]')) document.querySelector('.iconos').innerHTML = '<span class="chip" style="color:var(--texto)">Enlaces de redes pendientes</span>';
 </script>
