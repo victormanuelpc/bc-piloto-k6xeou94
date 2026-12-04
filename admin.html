@@ -111,7 +111,7 @@ function sincroPlan(EST, RES, R3, PUB, PRECIO_B) {
     };
     const cur = R3[id];
     if (cur && cur.origen !== 'plataforma' && !mismo(cur, des)) { conflictos.push(id); continue; }
-    if (!cur || distinto(cur, des)) { const v = Object.assign({}, des, { ua: { '.sv': 'timestamp' }, uaPor: 'sincronización' }); up['rifa3/b/' + id] = v; final[id] = v; }
+    if (!cur || distinto(cur, des)) { const v = Object.assign({}, des, { ua: { '.sv': 'timestamp' }, uaPor: 'Víctor' }); up['rifa3/b/' + id] = v; final[id] = v; }
   }
   // 2. Anuladas en la plataforma → se liberan en la Rifa 3
   for (const [id, cur] of Object.entries(R3)) if (cur && cur.origen === 'plataforma' && !EST[id]) { up['rifa3/b/' + id] = null; delete final[id]; }
