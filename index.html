@@ -481,7 +481,12 @@ function pintarTablero() {
   }).join('');
 }
 async function cargarEstado() {
-  try { estado = (await leer('rifa/estado')) || {}; $('#cargando-tablero').textContent = ''; }
+  try {
+    const [e1, e2] = await Promise.all([leer('rifa/estado'), leer('rifa3pub').catch(() => null)]);
+    estado = e1 || {};
+    for (const [id, v] of Object.entries(e2 || {})) if (!estado[id]) estado[id] = { e: v, v: 'r3' };
+    $('#cargando-tablero').textContent = '';
+  }
   catch (e) { $('#cargando-tablero').textContent = 'Sin conexión: reintentando…'; }
   if (elegido !== null && estado[p3(elegido)]) { elegido = null; $('#panel').classList.remove('visible'); }
   pintarTablero();

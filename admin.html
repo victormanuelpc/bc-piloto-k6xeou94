@@ -84,6 +84,55 @@ const quien = () => { try { return localStorage.getItem('rifaQuien') || ''; } ca
 const telWa = (cel) => { const d = String(cel || '').replace(/\D/g, ''); return d.length === 10 ? '57' + d : d; };
 
 let U = null, ESTADO = {}, RES = {}, filtro = 'revisar', busca = '';
+// Rifa 3 de Pedro (registro oficial) y su espejo público
+let EST_L = false, RES_L = false, R3 = null, PUB = null, CONFLICTOS = [], tSync = null;
+// ===== Sincronización Plataforma (rifa/…) ↔ Rifa 3 (rifa3/…) =====
+// La Rifa 3 es el registro oficial. Las ventas de la plataforma se copian allá con origen 'plataforma'.
+// rifa3pub/{n} = 'debe' | 'pago' es el espejo público (sin nombres) de las ventas propias de la Rifa 3,
+// para que la página pública las muestre ocupadas y no se puedan apartar.
+function sincroPlan(EST, RES, R3, PUB, PRECIO_B) {
+  EST = EST || {}; RES = RES || {}; R3 = R3 || {}; PUB = PUB || {};
+  const up = {}, conflictos = [];
+  const nrm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
+  const dig7 = (t) => String(t || '').replace(/\D/g, '').slice(-7);
+  const mismo = (a, b) => (nrm(a.nombre) && nrm(a.nombre) === nrm(b.nombre)) || (dig7(a.tel) && dig7(a.tel) === dig7(b.tel));
+  const CAMPOS = ['estado', 'nombre', 'tel', 'dir', 'abono', 'vendidaPor', 'recibidoPor', 'notas', 'fechaVenta', 'fechaPago', 'k', 'origen'];
+  const distinto = (a, b) => CAMPOS.some((c) => String(a[c] ?? '') !== String(b[c] ?? ''));
+  const final = Object.assign({}, R3);
+  // 1. Ventas de la plataforma → Rifa 3
+  for (const [id, est] of Object.entries(EST)) {
+    const porK = RES[id] || {}; const k = Object.keys(porK)[0]; const d = k ? porK[k] : null;
+    if (!d || !est) continue;
+    const pago = est.e === 'pago';
+    const des = {
+      estado: pago ? 'VENDIDA' : 'APARTADA', nombre: d.nombre || '', tel: d.celular || '', dir: d.direccion || '',
+      abono: pago ? PRECIO_B : 0, vendidaPor: est.v === 'pedro' ? 'Pedro' : 'Víctor', recibidoPor: pago ? (d.recibe || (est.v === 'pedro' ? 'Pedro' : 'Víctor')) : '', notas: d.notas || '',
+      fechaVenta: d.t || est.t || 0, fechaPago: pago ? (d.tp || 0) : 0, k, origen: 'plataforma',
+    };
+    const cur = R3[id];
+    if (cur && cur.origen !== 'plataforma' && !mismo(cur, des)) { conflictos.push(id); continue; }
+    if (!cur || distinto(cur, des)) { const v = Object.assign({}, des, { ua: { '.sv': 'timestamp' }, uaPor: 'sincronización' }); up['rifa3/b/' + id] = v; final[id] = v; }
+  }
+  // 2. Anuladas en la plataforma → se liberan en la Rifa 3
+  for (const [id, cur] of Object.entries(R3)) if (cur && cur.origen === 'plataforma' && !EST[id]) { up['rifa3/b/' + id] = null; delete final[id]; }
+  // 3. Espejo público de las ventas propias de la Rifa 3
+  const pub = {};
+  for (const [id, cur] of Object.entries(final)) if (cur && cur.origen !== 'plataforma' && cur.estado && cur.estado !== 'LIBRE') pub[id] = cur.estado === 'VENDIDA' ? 'pago' : 'debe';
+  for (const [id, v] of Object.entries(pub)) if (PUB[id] !== v) up['rifa3pub/' + id] = v;
+  for (const id of Object.keys(PUB)) if (!pub[id]) up['rifa3pub/' + id] = null;
+  return { up, conflictos };
+}
+
+function programarSync() {
+  clearTimeout(tSync);
+  tSync = setTimeout(async () => {
+    if (!EST_L || !RES_L || R3 === null || PUB === null) return;
+    const { up, conflictos } = sincroPlan(ESTADO, RES, R3, PUB, VALOR);
+    CONFLICTOS = conflictos; pintar();
+    if (Object.keys(up).length) { try { await fb.update(fb.ref(db), up); } catch (e) { console.warn('sincronización', e); } }
+  }, 1200);
+}
+const dePedro = (id) => R3 && R3[id] && R3[id].origen !== 'plataforma' && R3[id].estado && R3[id].estado !== 'LIBRE' ? R3[id] : null;
 
 // ---------- sesión ----------
 function sesion() {
@@ -115,6 +164,7 @@ function arrancar() {
   $('#quien').innerHTML = `${esc(quien() || '¿?')} · <a href="#" id="cambiar" style="color:#c9d6ff">cambiar</a>`;
   $('#cambiar').onclick = (e) => { e.preventDefault(); const v = prompt('¿Quién eres? (Víctor o Pedro)', quien()); if (v) { try { localStorage.setItem('rifaQuien', v.trim()); } catch (_) {} arrancar(); } };
   $('#app').innerHTML = `
+    <div class="tarjeta" id="conflictos" style="display:none;background:#fff1c9;border-color:#f0d58a"></div>
     <div class="cifras" id="cifras"></div>
     <div class="tarjeta">
       <div class="filtros" id="filtros">
@@ -151,8 +201,10 @@ function arrancar() {
   $('#v-guardar').onclick = registrarVenta;
   $('#s-buscar').onclick = sorteo;
   $('#excel').onclick = excel;
-  fb.onValue(r('rifa/estado'), (s) => { ESTADO = s.val() || {}; pintar(); });
-  fb.onValue(r('rifa/reservas'), (s) => { RES = s.val() || {}; pintar(); }, (e) => login(esPermiso(e) ? 'Tu sesión no tiene permiso. Entra con el código.' : 'Sin conexión.'));
+  fb.onValue(r('rifa/estado'), (s) => { ESTADO = s.val() || {}; EST_L = true; pintar(); programarSync(); });
+  fb.onValue(r('rifa3/b'), (s) => { R3 = s.val() || {}; pintar(); programarSync(); });
+  fb.onValue(r('rifa3pub'), (s) => { PUB = s.val() || {}; programarSync(); });
+  fb.onValue(r('rifa/reservas'), (s) => { RES = s.val() || {}; RES_L = true; pintar(); programarSync(); }, (e) => login(esPermiso(e) ? 'Tu sesión no tiene permiso. Entra con el código.' : 'Sin conexión.'));
 }
 
 function filasDatos() {
@@ -167,9 +219,12 @@ function pintar() {
   if (!$('#filas')) return;
   const todas = filasDatos();
   const pagas = todas.filter((x) => x.est.e === 'pago'), deben = todas.filter((x) => x.est.e === 'debe'), revisar = deben.filter((x) => x.d.tc);
+  const pedro = R3 ? Object.keys(R3).filter((id) => dePedro(id) && !ESTADO[id]).length : 0;
+  $('#conflictos').style.display = CONFLICTOS.length ? 'block' : 'none';
+  $('#conflictos').innerHTML = CONFLICTOS.length ? `⚠️ <b>Posible doble venta</b> con la Rifa 3 de Pedro: ${CONFLICTOS.join(', ')}. La boleta está aquí y allá con compradores distintos. Pónganse de acuerdo y anulen una de las dos.` : '';
   $('#cifras').innerHTML = [
     [pagas.length, 'pagadas'], [revisar.length, 'comprobantes por revisar'], [deben.length - revisar.length, 'apartadas sin comprobante'],
-    [500 - todas.length, 'disponibles'], [pesos(pagas.length * VALOR), 'recaudado (confirmado)'],
+    [500 - todas.length - pedro, 'disponibles'], [pedro, 'vendidas por Pedro (Rifa 3)'], [pesos(pagas.length * VALOR), 'recaudado (confirmado)'],
     [pesos(pagas.filter((x) => x.d.recibe === 'Víctor').length * VALOR), '💵 en poder de Víctor'],
     [pesos(pagas.filter((x) => x.d.recibe === 'Pedro').length * VALOR), '💵 en poder de Pedro'],
     ...(pagas.some((x) => !x.d.recibe) ? [[pesos(pagas.filter((x) => !x.d.recibe).length * VALOR), '💵 sin indicar quién lo tiene']] : []),
@@ -183,7 +238,10 @@ function pintar() {
     lista = todas.filter((x) => soloNum ? (x.id.includes(busca) || p3(par(x.n)).includes(busca)) : String(x.d.nombre || '').toLowerCase().includes(busca));
     if (soloNum && busca.length === 3) {
       const n = numeroDe(busca);
-      if (n !== null && !ESTADO[p3(n)]) libre = `<tr class="libre"><td><span class="num">${p3(n)} · ${p3(par(n))}</span><div class="peq">Talonario: ${talonarioDe(n)}</div></td>
+      if (n !== null && !ESTADO[p3(n)] && dePedro(p3(n))) { const q = dePedro(p3(n)); libre = `<tr><td><span class="num">${p3(n)} · ${p3(par(n))}</span><div class="peq">Talonario: ${talonarioDe(n)}</div></td>
+        <td><b>${esc(q.nombre)}</b><div class="peq">${esc(q.tel || '')}</div></td><td>Rifa 3 (${esc(q.vendidaPor || 'Pedro')})</td>
+        <td><span class="chip ${q.estado === 'VENDIDA' ? 'pago' : 'debe'}">${q.estado === 'VENDIDA' ? 'PAGÓ' : 'DEBE'}</span></td><td class="peq">Se gestiona en la Rifa 3</td></tr>`; }
+      else if (n !== null && !ESTADO[p3(n)]) libre = `<tr class="libre"><td><span class="num">${p3(n)} · ${p3(par(n))}</span><div class="peq">Talonario: ${talonarioDe(n)}</div></td>
         <td colspan="3"><span class="chip pago" style="background:#e6efff;color:var(--azul)">DISPONIBLE</span> <span class="peq">Nadie la ha apartado ni comprado.</span></td>
         <td><button class="btn oro" data-libre="${p3(n)}">Registrar venta de esta boleta</button></td></tr>`;
       else if (n === null) libre = `<tr><td colspan="5" class="peq">El ${esc(busca)} no corresponde a ninguna boleta.</td></tr>`;
@@ -314,6 +372,7 @@ async function registrarVenta() {
   if (cel.replace(/\D/g, '').length < 7) return (info.textContent = 'Escribe el celular (si no lo tienes, pon 0000000).');
   const id = p3(n);
   if (ESTADO[id]) return (info.textContent = `La boleta ${id} ya está registrada a nombre de otra persona.`);
+  if (dePedro(id)) return (info.textContent = `La boleta ${id} ya la vendió ${dePedro(id).vendidaPor || 'Pedro'} en la Rifa 3 (${dePedro(id).nombre}).`);
   const k = aleatorio(24), e = $('#v-estado').value, v = $('#v-vend').value;
   const datos = { nombre, celular: cel, t: fb.serverTimestamp(), v, fisica: true, autoriza: true };
   if (e === 'pago') { datos.tp = fb.serverTimestamp(); datos.pagoPor = quien() || 'admin'; datos.recibe = $('#v-recibe').value; }
@@ -328,9 +387,9 @@ function sorteo() {
   const t = $('#s-num').value.replace(/\D/g, ''); const out = $('#s-res');
   if (t.length !== 3) return (out.textContent = 'Escribe las tres cifras.');
   const n = numeroDe(t); const id = p3(n); const est = ESTADO[id]; const porK = RES[id] || {}; const d = porK[Object.keys(porK)[0]] || {};
-  ULTIMO_SORTEO = { t, id, n, gano: est && est.e === 'pago' ? d.nombre : null }; $('#s-avisar').style.display = '';
+  ULTIMO_SORTEO = { t, id, n, gano: est && est.e === 'pago' ? d.nombre : (dePedro(id) && dePedro(id).estado === 'VENDIDA' ? dePedro(id).nombre : null) }; $('#s-avisar').style.display = '';
   out.innerHTML = `El ${t} está en la boleta <b class="num">${id} · ${p3(par(n))}</b> (talonario de ${talonarioDe(n)}).<br>` +
-    (!est ? '⚠️ Esa boleta no se vendió.' : est.e === 'pago' ? `🏆 <b>Ganador: ${esc(d.nombre)}</b> · ${esc(d.celular)} · PAGÓ` : `⚠️ La boleta está a nombre de ${esc(d.nombre)} pero figura como DEBE (sin pagar): según la boleta, no entra en sorteo.`);
+    (!est && dePedro(id) ? (dePedro(id).estado === 'VENDIDA' ? `🏆 <b>Ganador: ${esc(dePedro(id).nombre)}</b> · ${esc(dePedro(id).tel || '')} · vendida por ${esc(dePedro(id).vendidaPor || 'Pedro')} en la Rifa 3 · PAGÓ` : `⚠️ Vendida en la Rifa 3 a ${esc(dePedro(id).nombre)} pero figura como DEBE.`) : !est ? '⚠️ Esa boleta no se vendió.' : est.e === 'pago' ? `🏆 <b>Ganador: ${esc(d.nombre)}</b> · ${esc(d.celular)} · PAGÓ` : `⚠️ La boleta está a nombre de ${esc(d.nombre)} pero figura como DEBE (sin pagar): según la boleta, no entra en sorteo.`);
 }
 function excel() {
   const filas = [];
